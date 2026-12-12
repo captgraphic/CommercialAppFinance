@@ -51,7 +51,7 @@
     input, select, textarea {
       user-select: text;
       -webkit-user-select: text;
-      font-size: 16px !important; /* Mencegah auto-zoom iOS saat mengetik */
+      font-size: 16px !important;
     }
 
     .app-frame {
@@ -60,6 +60,7 @@
       background: #FFFFFF;
       min-height: 100vh;
       padding: calc(env(safe-area-inset-top, 16px) + 28px) 23px calc(env(safe-area-inset-bottom, 16px) + 32px);
+      position: relative;
     }
 
     .hidden {
@@ -413,6 +414,36 @@
       border-color: var(--teal-light);
     }
 
+    /* Tombol trigger Date Field ala screenshot (Sat, 12/12/2026) */
+    .date-trigger-btn {
+      width: 100%;
+      height: 44px;
+      padding: 0 13px;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 10px;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--navy-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .date-trigger-btn.active {
+      border-color: var(--teal-light);
+      box-shadow: 0 0 0 3px rgba(15, 160, 191, 0.12);
+    }
+
+    .date-trigger-icon {
+      color: var(--teal-light);
+      display: flex;
+      align-items: center;
+    }
+
     .field-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -453,6 +484,192 @@
     .btn-delete-action:active {
       background: #FFE4E6;
       transform: scale(0.985);
+    }
+
+    /* ==========================================
+       BOTTOM-SHEET CALENDAR PICKER (Sesuai Referensi)
+       ========================================== */
+    .cal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 52, 79, 0.35);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .cal-sheet {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 -10px 30px rgba(1, 52, 79, 0.18);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      animation: sheetSlideUp 0.2s ease-out;
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* Bar atas: Date | Today  X */
+    .cal-topbar {
+      background: #E8F6FA;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #D4ECF3;
+    }
+
+    .cal-topbar-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--navy-dark);
+    }
+
+    .cal-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cal-today-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--teal-light);
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .cal-today-btn:active {
+      opacity: 0.7;
+    }
+
+    .cal-close-btn {
+      background: none;
+      border: none;
+      color: var(--navy-dark);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Sub-header: <   Dec 2026   > */
+    .cal-month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: #FFFFFF;
+    }
+
+    .cal-month-arrow {
+      background: none;
+      border: none;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-month-arrow:active {
+      transform: scale(0.88);
+    }
+
+    .cal-month-label {
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--navy-dark);
+    }
+
+    /* Header hari: Sun Mon Tue Wed Thu Fri Sat */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-top: 1px solid #E8EEF2;
+      border-bottom: 1px solid #E8EEF2;
+      background: #FAFDFF;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      padding: 7px 0;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .cal-weekday.sun {
+      color: var(--expense-red);
+    }
+
+    .cal-weekday.sat {
+      color: var(--teal-light);
+    }
+
+    /* Grid tanggal kotak-kotak persis seperti gambar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #FFFFFF;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 0.92;
+      border: none;
+      border-right: 1px solid #EDF2F6;
+      border-bottom: 1px solid #EDF2F6;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--navy-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    .cal-cell:nth-child(7n) {
+      border-right: none;
+    }
+
+    .cal-cell.sun {
+      color: var(--expense-red);
+    }
+
+    .cal-cell.sat {
+      color: var(--teal-light);
+    }
+
+    .cal-cell.outside {
+      color: #C7D0D8;
+      font-weight: 400;
+    }
+
+    .cal-cell.today-mark:not(.selected) {
+      box-shadow: inset 0 0 0 1.5px var(--teal-light);
+    }
+
+    /* Sel terpilih dengan blok kontras penuh seperti kotak putih pada dark mode di gambar */
+    .cal-cell.selected {
+      background: linear-gradient(210deg, #0FA0BF 0%, #01344F 100%);
+      color: var(--lime-accent) !important;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -551,6 +768,20 @@
 
         <div class="form-card">
           <div class="field-group">
+            <label>Date</label>
+            <input type="hidden" id="addDate" required />
+            <button type="button" class="date-trigger-btn" id="addDateTrigger" onclick="openCalendarPicker('addDate', 'addDateTrigger')">
+              <span id="addDateDisplay">Fri, 02/01/2026</span>
+              <span class="date-trigger-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M16 2V6M8 2V6M3 10H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="field-group">
             <label for="addTitle">Description</label>
             <input type="text" id="addTitle" placeholder="Contoh: Makan siang nasi Nan Kanduang" required />
           </div>
@@ -571,11 +802,6 @@
               <input type="text" id="addCategory" list="catSuggestions" placeholder="Konsumsi" required />
             </div>
           </div>
-
-          <div class="field-group">
-            <label for="addDate">Date</label>
-            <input type="date" id="addDate" required />
-          </div>
         </div>
 
         <button type="submit" class="btn-primary-action">Save Transaction</button>
@@ -584,7 +810,6 @@
 
     <!-- ==========================================
          VIEW 3: HALAMAN MODIFY TRANSACTION
-         (Ubah Amount, detail, atau Delete disini)
          ========================================== -->
     <div id="viewModify" class="hidden">
       <div class="subpage-header">
@@ -615,6 +840,20 @@
 
         <div class="form-card">
           <div class="field-group">
+            <label>Date</label>
+            <input type="hidden" id="modDate" required />
+            <button type="button" class="date-trigger-btn" id="modDateTrigger" onclick="openCalendarPicker('modDate', 'modDateTrigger')">
+              <span id="modDateDisplay">Fri, 02/01/2026</span>
+              <span class="date-trigger-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M16 2V6M8 2V6M3 10H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="field-group">
             <label for="modTitle">Description</label>
             <input type="text" id="modTitle" required />
           </div>
@@ -635,11 +874,6 @@
               <input type="text" id="modCategory" list="catSuggestions" required />
             </div>
           </div>
-
-          <div class="field-group">
-            <label for="modDate">Date</label>
-            <input type="date" id="modDate" required />
-          </div>
         </div>
 
         <button type="submit" class="btn-primary-action">Save Changes</button>
@@ -654,6 +888,47 @@
       <option value="Miscellaneous"></option>
       <option value="Transportasi"></option>
     </datalist>
+
+    <!-- ==========================================
+         BOTTOM-SHEET CALENDAR PICKER (Sesuai Gambar)
+         ========================================== -->
+    <div id="calendarOverlay" class="cal-overlay hidden">
+      <div class="cal-sheet" role="dialog" aria-modal="true" aria-label="Select Date">
+        <div class="cal-topbar">
+          <span class="cal-topbar-title">Date</span>
+          <div class="cal-topbar-actions">
+            <button type="button" class="cal-today-btn" id="calTodayBtn">Today</button>
+            <button type="button" class="cal-close-btn" id="calCloseBtn" aria-label="Close">&times;</button>
+          </div>
+        </div>
+
+        <div class="cal-month-bar">
+          <button type="button" class="cal-month-arrow" id="calPrevMonth" aria-label="Previous Month">
+            <svg width="9" height="16" viewBox="0 0 9 16" fill="none">
+              <path d="M8 15L1 8L8 1" stroke="#01344F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="cal-month-label" id="calMonthLabel">Dec 2026</span>
+          <button type="button" class="cal-month-arrow" id="calNextMonth" aria-label="Next Month">
+            <svg width="9" height="16" viewBox="0 0 9 16" fill="none">
+              <path d="M1 1L8 8L1 15" stroke="#01344F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="cal-weekdays">
+          <div class="cal-weekday sun">Sun</div>
+          <div class="cal-weekday">Mon</div>
+          <div class="cal-weekday">Tue</div>
+          <div class="cal-weekday">Wed</div>
+          <div class="cal-weekday">Thu</div>
+          <div class="cal-weekday">Fri</div>
+          <div class="cal-weekday sat">Sat</div>
+        </div>
+
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -709,6 +984,7 @@
 
     const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     function saveStorage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
@@ -727,10 +1003,33 @@
       return withSpace ? `Rp ${f}` : `Rp${f}`;
     }
 
+    function toIsoDate(year, monthIndex, day) {
+      return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function getTodayIso() {
+      const now = new Date();
+      return toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    // Format ala referensi gambar: "Sat, 12/12/2026"
+    function formatInputDateDisplay(isoDate) {
+      if (!isoDate) return '-';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dayName = DAYS_SHORT[dt.getDay()];
+      return `${dayName}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+    }
+
     function formatDayHeader(isoDate) {
       const [y, m, d] = isoDate.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       return `${DAYS_LONG[dt.getDay()]}, ${d}`;
+    }
+
+    function setFieldDate(inputId, displayId, isoDate) {
+      document.getElementById(inputId).value = isoDate;
+      document.getElementById(displayId).textContent = formatInputDateDisplay(isoDate);
     }
 
     function attachAutoFormatAmount(inputEl) {
@@ -744,9 +1043,146 @@
     attachAutoFormatAmount(document.getElementById('modAmount'));
 
     /* ==========================================
-       3. NAVIGASI HALAMAN (Transactions / Add / Modify)
+       3. CUSTOM BOTTOM-SHEET CALENDAR PICKER
+       ========================================== */
+    let activeDateInputId = null;
+    let activeDateDisplayId = null;
+    let activeTriggerBtnId = null;
+    let calViewYear = 2026;
+    let calViewMonth = 0;
+    let calSelectedIso = '2026-01-02';
+
+    const calOverlay = document.getElementById('calendarOverlay');
+
+    window.openCalendarPicker = function (inputId, triggerBtnId) {
+      activeDateInputId = inputId;
+      activeDateDisplayId = inputId === 'addDate' ? 'addDateDisplay' : 'modDateDisplay';
+      activeTriggerBtnId = triggerBtnId;
+
+      document.querySelectorAll('.date-trigger-btn').forEach((b) => b.classList.remove('active'));
+      document.getElementById(triggerBtnId).classList.add('active');
+
+      const currentVal = document.getElementById(inputId).value || getTodayIso();
+      calSelectedIso = currentVal;
+      const [y, m] = currentVal.split('-').map(Number);
+      calViewYear = y;
+      calViewMonth = m - 1;
+
+      renderCalendarGrid();
+      calOverlay.classList.remove('hidden');
+    };
+
+    function closeCalendarPicker() {
+      calOverlay.classList.add('hidden');
+      if (activeTriggerBtnId) {
+        const btn = document.getElementById(activeTriggerBtnId);
+        if (btn) btn.classList.remove('active');
+      }
+    }
+
+    function applyPickedDate(isoDate) {
+      calSelectedIso = isoDate;
+      if (activeDateInputId && activeDateDisplayId) {
+        setFieldDate(activeDateInputId, activeDateDisplayId, isoDate);
+      }
+      closeCalendarPicker();
+    }
+
+    function renderCalendarGrid() {
+      document.getElementById('calMonthLabel').textContent = `${MONTHS_SHORT[calViewMonth]} ${calViewYear}`;
+
+      const firstDayOfWeek = new Date(calViewYear, calViewMonth, 1).getDay(); // 0 = Sun
+      const daysInCurrentMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const daysInPrevMonth = new Date(calViewYear, calViewMonth, 0).getDate();
+      const todayIso = getTodayIso();
+
+      // Tampilkan 35 atau 42 sel (5 atau 6 baris penuh persis seperti grid kalender di gambar)
+      const totalCells = firstDayOfWeek + daysInCurrentMonth > 35 ? 42 : 35;
+      const cells = [];
+
+      for (let i = 0; i < totalCells; i++) {
+        const dayOfWeek = i % 7;
+        let cellYear = calViewYear;
+        let cellMonth = calViewMonth;
+        let dayNum = 1;
+        let isOutside = false;
+
+        if (i < firstDayOfWeek) {
+          // Sisa hari bulan sebelumnya
+          isOutside = true;
+          dayNum = daysInPrevMonth - firstDayOfWeek + i + 1;
+          cellMonth--;
+          if (cellMonth < 0) {
+            cellMonth = 11;
+            cellYear--;
+          }
+        } else if (i >= firstDayOfWeek + daysInCurrentMonth) {
+          // Awal hari bulan berikutnya
+          isOutside = true;
+          dayNum = i - (firstDayOfWeek + daysInCurrentMonth) + 1;
+          cellMonth++;
+          if (cellMonth > 11) {
+            cellMonth = 0;
+            cellYear++;
+          }
+        } else {
+          dayNum = i - firstDayOfWeek + 1;
+        }
+
+        const iso = toIsoDate(cellYear, cellMonth, dayNum);
+        const classes = ['cal-cell'];
+        if (dayOfWeek === 0) classes.push('sun');
+        if (dayOfWeek === 6) classes.push('sat');
+        if (isOutside) classes.push('outside');
+        if (iso === todayIso) classes.push('today-mark');
+        if (iso === calSelectedIso) classes.push('selected');
+
+        cells.push(`<button type="button" class="${classes.join(' ')}" data-iso="${iso}">${dayNum}</button>`);
+      }
+
+      const gridEl = document.getElementById('calGrid');
+      gridEl.innerHTML = cells.join('');
+
+      gridEl.querySelectorAll('.cal-cell').forEach((cellBtn) => {
+        cellBtn.addEventListener('click', () => {
+          applyPickedDate(cellBtn.dataset.iso);
+        });
+      });
+    }
+
+    document.getElementById('calPrevMonth').addEventListener('click', () => {
+      calViewMonth--;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear--;
+      }
+      renderCalendarGrid();
+    });
+
+    document.getElementById('calNextMonth').addEventListener('click', () => {
+      calViewMonth++;
+      if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear++;
+      }
+      renderCalendarGrid();
+    });
+
+    document.getElementById('calTodayBtn').addEventListener('click', () => {
+      applyPickedDate(getTodayIso());
+    });
+
+    document.getElementById('calCloseBtn').addEventListener('click', closeCalendarPicker);
+
+    calOverlay.addEventListener('click', (e) => {
+      if (e.target === calOverlay) closeCalendarPicker();
+    });
+
+    /* ==========================================
+       4. NAVIGASI HALAMAN (Transactions / Add / Modify)
        ========================================== */
     window.showMainView = function () {
+      closeCalendarPicker();
       document.getElementById('viewTransactions').classList.remove('hidden');
       document.getElementById('viewAdd').classList.add('hidden');
       document.getElementById('viewModify').classList.add('hidden');
@@ -761,8 +1197,9 @@
       document.getElementById('addForm').reset();
       setSwitchType('addTypeSwitch', 'expense');
       addType = 'expense';
+
       const defaultDate = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-02`;
-      document.getElementById('addDate').value = defaultDate;
+      setFieldDate('addDate', 'addDateDisplay', defaultDate);
       window.scrollTo(0, 0);
     }
 
@@ -774,7 +1211,7 @@
       document.getElementById('modAmount').value = formatDigits(tx.amount);
       document.getElementById('modTitle').value = tx.title;
       document.getElementById('modCategory').value = tx.category;
-      document.getElementById('modDate').value = tx.date;
+      setFieldDate('modDate', 'modDateDisplay', tx.date);
 
       const accSel = document.getElementById('modAccount');
       if (![...accSel.options].some((o) => o.value === tx.account)) {
@@ -816,7 +1253,7 @@
     });
 
     /* ==========================================
-       4. RENDER DAFTAR TRANSAKSI & SUMMARY
+       5. RENDER DAFTAR TRANSAKSI & SUMMARY
        ========================================== */
     function render() {
       document.getElementById('monthLabel').textContent = `${MONTHS_SHORT[currentMonth]}, ${currentYear}`;
@@ -871,7 +1308,7 @@
     }
 
     /* ==========================================
-       5. EVENT LISTENERS (Month, Add, Modify, Delete)
+       6. EVENT LISTENERS (Month, Add, Modify, Delete)
        ========================================== */
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
       currentMonth--;
@@ -893,7 +1330,6 @@
 
     document.getElementById('openAddPageBtn').addEventListener('click', showAddView);
 
-    // Simpan Transaksi Baru
     document.getElementById('addForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const amount = parseDigits(document.getElementById('addAmount').value);
@@ -922,7 +1358,6 @@
       showMainView();
     });
 
-    // Simpan Perubahan di Halaman Modify
     document.getElementById('modifyForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = Number(document.getElementById('modId').value);
@@ -955,7 +1390,6 @@
       showMainView();
     });
 
-    // Hapus Transaksi dari Halaman Modify
     document.getElementById('deleteTxBtn').addEventListener('click', () => {
       const id = Number(document.getElementById('modId').value);
       if (!id) return;
