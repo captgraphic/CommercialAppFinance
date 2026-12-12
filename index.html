@@ -2,24 +2,21 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFFFFF" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="FFinance" />
-  <title>FFinance — Transactions</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FFinance — History &amp; Insights</title>
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --teal-light: #0FA0BF;
-      --navy-dark: #01344F;
-      --ice-blue: #C3F0FD;
-      --lime-accent: #B5FF00;
-      --text-muted: #949494;
-      --dot-gray: #D9D9D9;
-      --line-gray: #DDDDDD;
-      --expense-red: #FF0000;
-      --income-green: #05CA1C;
+      --navy: #01344F;
+      --teal: #0FA0BF;
+      --lime: #B5FF00;
+      --ice: #C3F0FD;
+      --muted: #949494;
+      --line: #DDDDDD;
+      --dot: #D9D9D9;
+      --red: #FF0000;
+      --green: #05CA1C;
+      --grad-brand: linear-gradient(210deg, #0FA0BF 0%, #01344F 100%);
     }
 
     * {
@@ -32,1253 +29,692 @@
     html, body {
       width: 100%;
       min-height: 100%;
+      background: #F4F7F9;
       font-family: 'Clash Display', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #FFFFFF;
-      color: var(--navy-dark);
-      touch-action: manipulation;
-      -webkit-text-size-adjust: 100%;
-      overscroll-behavior-y: none;
-    }
-
-    body {
+      color: var(--navy);
       display: flex;
       justify-content: center;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
     }
 
-    input, select, textarea {
-      user-select: text;
-      -webkit-user-select: text;
-      font-size: 16px !important;
-    }
-
-    .app-frame {
+    .phone-shell {
       width: 100%;
-      max-width: 420px;
-      background: #FFFFFF;
+      max-width: 390px;
       min-height: 100vh;
-      padding: calc(env(safe-area-inset-top, 16px) + 28px) 23px calc(env(safe-area-inset-bottom, 16px) + 32px);
+      background: #FFFFFF;
       position: relative;
+      padding: 48px 23px 110px;
+      box-shadow: 0 10px 35px rgba(1, 52, 79, 0.08);
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* === HALAMAN UTAMA: TRANSACTIONS === */
-    .page-title {
-      text-align: center;
-      color: var(--teal-light);
-      font-size: 32px;
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      margin-bottom: 20px;
-    }
-
-    .month-nav {
+    /* === MONTH NAVIGATION === */
+    .month-header {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 22px;
-      margin-bottom: 24px;
+      justify-content: space-between;
+      padding: 0 34px;
+      margin-bottom: 34px;
     }
 
-    .nav-arrow {
+    .month-arrow {
       background: none;
       border: none;
       cursor: pointer;
-      padding: 8px;
+      padding: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.12s ease;
     }
 
-    .nav-arrow:active {
+    .month-arrow:active {
       transform: scale(0.88);
     }
 
     .month-pill {
-      min-width: 132px;
-      height: 26px;
-      padding: 0 16px;
-      background: var(--navy-dark);
-      border-radius: 999px;
+      width: 156px;
+      height: 30px;
+      background: var(--navy);
+      border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--ice-blue);
-      font-size: 15px;
+      color: var(--lime);
+      font-size: 17.5px;
       font-weight: 500;
     }
 
-    /* Summary Card */
-    .summary-card {
-      width: 100%;
-      background: linear-gradient(210deg, #0FA0BF 0%, #01344F 100%);
-      border-radius: 10px;
-      padding: 20px 22px 18px;
-      margin-bottom: 28px;
+    /* === TABS: HISTORY & INSIGHTS === */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 0 11px;
+      margin-bottom: 24px;
     }
 
-    .summary-stats {
+    .tab-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--navy);
+      padding-bottom: 12px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--grad-brand);
+    }
+
+    /* === PAGE 1: HISTORY === */
+    .summary-box {
+      width: 100%;
+      height: 58px;
+      background: var(--grad-brand);
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 11px;
     }
 
-    .stat-box {
+    .summary-col {
       flex: 1;
       text-align: center;
     }
 
-    .stat-label {
-      color: var(--ice-blue);
+    .summary-label {
+      color: var(--ice);
       font-size: 12px;
       font-weight: 400;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
-    .stat-value {
-      color: var(--ice-blue);
+    .summary-val {
+      color: var(--ice);
       font-size: 15px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    .stat-divider {
+    .summary-sep {
       width: 1.5px;
       height: 42px;
-      background-color: var(--ice-blue);
+      background: var(--ice);
     }
 
-    .btn-add-tx {
+    .journal-btn {
       width: 100%;
-      height: 45px;
-      background: transparent;
-      border: 1.5px solid var(--lime-accent);
-      border-radius: 11px;
-      color: var(--lime-accent);
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 500;
+      height: 41px;
+      background: #FFFFFF;
+      border: 1px solid var(--teal);
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 9px;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+      margin-bottom: 28px;
+      transition: background 0.15s ease;
     }
 
-    .btn-add-tx:active {
-      background: rgba(181, 255, 0, 0.12);
-      transform: scale(0.985);
+    .journal-btn:active {
+      background: #F0FAFD;
     }
 
-    /* Daftar Transaksi Harian */
-    .tx-groups {
+    .day-groups {
       display: flex;
       flex-direction: column;
-      gap: 26px;
+      gap: 28px;
     }
 
     .day-header {
-      color: var(--teal-light);
-      font-size: 13px;
-      font-weight: 500;
-      padding-left: 4px;
-      padding-bottom: 8px;
-      border-bottom: 1.5px solid transparent;
-      border-image: linear-gradient(90deg, #0FA0BF 0%, #01344F 100%) 1;
-    }
-
-    .tx-item {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid var(--line-gray);
-      padding: 13px 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      text-align: left;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background-color 0.12s ease;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid var(--navy);
+      font-size: 13px;
+      font-weight: 500;
     }
 
-    .tx-item:active {
-      background-color: #F4FBFD;
-    }
-
-    .tx-left {
+    .day-totals {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .day-inc {
+      color: var(--green);
+    }
+
+    .day-exp {
+      color: var(--red);
+    }
+
+    .tx-row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .tx-meta {
       display: flex;
       align-items: center;
       gap: 7px;
-      color: var(--text-muted);
       font-size: 13px;
-      font-weight: 400;
+      color: var(--muted);
+      margin-bottom: 7px;
+      flex-wrap: wrap;
     }
 
-    .meta-dot {
+    .dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background-color: var(--dot-gray);
-      flex-shrink: 0;
+      background: var(--dot);
+      display: inline-block;
     }
 
     .tx-title {
-      color: var(--teal-light);
       font-size: 13px;
       font-weight: 500;
-      line-height: 1.25;
-      word-break: break-word;
+      color: var(--navy);
     }
 
-    .tx-amount {
+    .tx-amt {
       font-size: 13px;
       font-weight: 500;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
-    .tx-amount.expense {
-      color: var(--expense-red);
+    .tx-amt.expense {
+      color: var(--red);
     }
 
-    .tx-amount.income {
-      color: var(--income-green);
+    .tx-amt.income {
+      color: var(--green);
     }
 
-    .empty-state {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13px;
-      padding: 36px 14px;
-      border: 1px dashed var(--line-gray);
-      border-radius: 10px;
-      line-height: 1.5;
-    }
-
-    /* === HALAMAN ADD & HALAMAN MODIFY TRANSACTION === */
-    .subpage-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 22px;
-    }
-
-    .btn-back {
-      background: #F2FAFC;
-      border: 1px solid #D7EEF4;
-      color: var(--navy-dark);
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 500;
-      padding: 8px 14px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    .btn-back:active {
-      transform: scale(0.96);
-    }
-
-    .subpage-title {
-      color: var(--teal-light);
-      font-size: 20px;
-      font-weight: 500;
-    }
-
-    .amount-hero-card {
-      background: linear-gradient(210deg, #0FA0BF 0%, #01344F 100%);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-      color: var(--ice-blue);
-    }
-
-    .type-switch {
+    /* === PAGE 2 & 3: INSIGHTS (EXPENSE & INCOME) === */
+    .sub-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: rgba(1, 52, 79, 0.55);
-      padding: 4px;
-      border-radius: 10px;
-      margin-bottom: 18px;
-    }
-
-    .type-option {
-      border: none;
-      border-radius: 8px;
-      padding: 9px;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 500;
-      background: transparent;
-      color: var(--ice-blue);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .type-option.active.expense {
-      background: #FFFFFF;
-      color: var(--expense-red);
-    }
-
-    .type-option.active.income {
-      background: #FFFFFF;
-      color: var(--income-green);
-    }
-
-    .amount-input-label {
-      font-size: 12px;
-      color: var(--ice-blue);
-      opacity: 0.9;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .amount-input-wrap {
-      display: flex;
-      align-items: center;
       gap: 6px;
-      border-bottom: 1.5px solid rgba(195, 240, 253, 0.45);
-      padding-bottom: 6px;
-    }
-
-    .amount-rp {
-      font-size: 22px;
-      font-weight: 500;
-      color: var(--lime-accent);
-    }
-
-    .amount-field {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: #FFFFFF;
-      font-family: inherit;
-      font-size: 26px !important;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .amount-field::placeholder {
-      color: rgba(195, 240, 253, 0.45);
-    }
-
-    .form-card {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
       margin-bottom: 24px;
     }
 
-    .field-group label {
-      display: block;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .field-group input,
-    .field-group select {
-      width: 100%;
-      height: 44px;
-      padding: 0 13px;
-      border: 1.5px solid #E2E8F0;
-      border-radius: 10px;
-      font-family: inherit;
-      color: var(--navy-dark);
-      background: #FFFFFF;
-      outline: none;
-    }
-
-    .field-group input:focus,
-    .field-group select:focus {
-      border-color: var(--teal-light);
-    }
-
-    /* Tombol trigger Date Field ala screenshot (Sat, 12/12/2026) */
-    .date-trigger-btn {
-      width: 100%;
-      height: 44px;
-      padding: 0 13px;
-      border: 1.5px solid #E2E8F0;
-      border-radius: 10px;
-      background: #FFFFFF;
+    .pill-toggle {
+      height: 32px;
+      border-radius: 21.5px;
       font-family: inherit;
       font-size: 15px;
+      font-weight: 400;
+      cursor: pointer;
+      border: 1px solid #B4B4B4;
+      background: #FFFFFF;
+      color: #B4B4B4;
+      transition: all 0.15s ease;
+    }
+
+    .pill-toggle.active {
+      background: var(--grad-brand);
+      border-color: transparent;
+      color: var(--ice);
+    }
+
+    .section-heading {
+      font-size: 15px;
       font-weight: 500;
-      color: var(--navy-dark);
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .stacked-bar {
+      width: 100%;
+      height: 31px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      background: #EEF2F5;
+      margin-bottom: 20px;
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-bottom: 34px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--navy);
+    }
+
+    .legend-dot {
+      width: 12.5px;
+      height: 12.5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-pct {
+      font-weight: 600;
+    }
+
+    .expand-link {
+      display: block;
+      width: 100%;
+      background: none;
+      border: none;
+      text-align: center;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--navy);
+      text-decoration: underline;
+      cursor: pointer;
+      margin: 22px 0 20px;
+    }
+
+    .pdf-btn {
+      width: 100%;
+      height: 41px;
+      border-radius: 21.5px;
+      border: none;
+      background: var(--grad-brand);
+      color: var(--lime);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .pdf-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* === DUMMY FLOATING "+" BUTTON === */
+    .fab-add {
+      position: fixed;
+      right: max(22px, calc(50vw - 173px));
+      bottom: 26px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: var(--grad-brand);
+      color: var(--lime);
+      box-shadow: 0 10px 24px rgba(1, 52, 79, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 50;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .fab-add:hover {
+      transform: translateY(-2px);
+    }
+
+    .fab-add:active {
+      transform: scale(0.92);
+    }
+
+    /* === MODAL TAMBAH TRANSAKSI & JOURNAL === */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 52, 79, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 390px;
+      background: #FFFFFF;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 20px 22px 28px;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .modal-close {
+      background: #F1F5F9;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 18px;
+      color: var(--navy);
       cursor: pointer;
-      transition: border-color 0.15s ease;
     }
 
-    .date-trigger-btn.active {
-      border-color: var(--teal-light);
-      box-shadow: 0 0 0 3px rgba(15, 160, 191, 0.12);
+    .form-group {
+      margin-bottom: 12px;
     }
 
-    .date-trigger-icon {
-      color: var(--teal-light);
-      display: flex;
-      align-items: center;
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
 
-    .field-row {
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--navy);
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--teal);
+    }
+
+    .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .btn-primary-action {
-      width: 100%;
-      height: 48px;
-      background: linear-gradient(210deg, #0FA0BF 0%, #01344F 100%);
-      border: none;
-      border-radius: 11px;
-      color: var(--lime-accent);
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 500;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-
-    .btn-primary-action:active {
-      transform: scale(0.985);
-    }
-
-    .btn-delete-action {
-      width: 100%;
-      height: 46px;
-      background: #FFF1F2;
-      border: 1.5px solid #FECDD3;
-      border-radius: 11px;
-      color: var(--expense-red);
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .btn-delete-action:active {
-      background: #FFE4E6;
-      transform: scale(0.985);
-    }
-
-    /* ==========================================
-       BOTTOM-SHEET CALENDAR PICKER (Sesuai Referensi)
-       ========================================== */
-    .cal-overlay {
+    .toast {
       position: fixed;
-      inset: 0;
-      background: rgba(1, 52, 79, 0.35);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 999;
-    }
-
-    .cal-sheet {
-      width: 100%;
-      max-width: 420px;
-      background: #FFFFFF;
-      border-top-left-radius: 16px;
-      border-top-right-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 -10px 30px rgba(1, 52, 79, 0.18);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      animation: sheetSlideUp 0.2s ease-out;
-    }
-
-    @keyframes sheetSlideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    /* Bar atas: Date | Today  X */
-    .cal-topbar {
-      background: #E8F6FA;
-      padding: 13px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #D4ECF3;
-    }
-
-    .cal-topbar-title {
-      font-size: 15px;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: var(--lime);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
       font-weight: 500;
-      color: var(--navy-dark);
-    }
-
-    .cal-topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .cal-today-btn {
-      background: none;
-      border: none;
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 500;
-      color: var(--teal-light);
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-
-    .cal-today-btn:active {
-      opacity: 0.7;
-    }
-
-    .cal-close-btn {
-      background: none;
-      border: none;
-      color: var(--navy-dark);
-      font-size: 22px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 2px 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Sub-header: <   Dec 2026   > */
-    .cal-month-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 18px;
-      background: #FFFFFF;
-    }
-
-    .cal-month-arrow {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .cal-month-arrow:active {
-      transform: scale(0.88);
-    }
-
-    .cal-month-label {
-      font-size: 15.5px;
-      font-weight: 500;
-      color: var(--navy-dark);
-    }
-
-    /* Header hari: Sun Mon Tue Wed Thu Fri Sat */
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      border-top: 1px solid #E8EEF2;
-      border-bottom: 1px solid #E8EEF2;
-      background: #FAFDFF;
-    }
-
-    .cal-weekday {
-      text-align: center;
-      padding: 7px 0;
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .cal-weekday.sun {
-      color: var(--expense-red);
-    }
-
-    .cal-weekday.sat {
-      color: var(--teal-light);
-    }
-
-    /* Grid tanggal kotak-kotak persis seperti gambar */
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      background: #FFFFFF;
-    }
-
-    .cal-cell {
-      aspect-ratio: 1 / 0.92;
-      border: none;
-      border-right: 1px solid #EDF2F6;
-      border-bottom: 1px solid #EDF2F6;
-      background: #FFFFFF;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--navy-dark);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.1s ease;
-    }
-
-    .cal-cell:nth-child(7n) {
-      border-right: none;
-    }
-
-    .cal-cell.sun {
-      color: var(--expense-red);
-    }
-
-    .cal-cell.sat {
-      color: var(--teal-light);
-    }
-
-    .cal-cell.outside {
-      color: #C7D0D8;
-      font-weight: 400;
-    }
-
-    .cal-cell.today-mark:not(.selected) {
-      box-shadow: inset 0 0 0 1.5px var(--teal-light);
-    }
-
-    /* Sel terpilih dengan blok kontras penuh seperti kotak putih pada dark mode di gambar */
-    .cal-cell.selected {
-      background: linear-gradient(210deg, #0FA0BF 0%, #01344F 100%);
-      color: var(--lime-accent) !important;
-      font-weight: 600;
+      z-index: 200;
+      box-shadow: 0 6px 18px rgba(1, 52, 79, 0.22);
     }
   </style>
 </head>
 <body>
-  <div class="app-frame">
+  <div class="phone-shell">
+    <!-- HEADER NAVIGASI BULAN -->
+    <header class="month-header">
+      <button type="button" class="month-arrow" id="prevMonthBtn" aria-label="Previous Month">
+        <svg width="11" height="19" viewBox="0 0 11 19" fill="none">
+          <path d="M9.48634 17.7869L1.18579 9.48634L9.48634 1.18579" stroke-width="2.37" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
+        </svg>
+      </button>
+      <div class="month-pill" id="monthLabel">Jan, 2026</div>
+      <button type="button" class="month-arrow" id="nextMonthBtn" aria-label="Next Month">
+        <svg width="11" height="19" viewBox="0 0 11 19" fill="none">
+          <path d="M1.18579 1.18579L9.48634 9.48634L1.18579 17.7869" stroke-width="2.37" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
+        </svg>
+      </button>
+    </header>
 
-    <!-- ==========================================
-         VIEW 1: HALAMAN TRANSACTIONS (UTAMA)
-         ========================================== -->
-    <div id="viewTransactions">
-      <h1 class="page-title">Transactions</h1>
+    <!-- MAIN TABS: HISTORY vs INSIGHTS -->
+    <nav class="main-tabs">
+      <button type="button" class="tab-btn active" id="tabHistory">History</button>
+      <button type="button" class="tab-btn" id="tabInsights">Insights</button>
+    </nav>
 
-      <!-- Month Navigator (< Jan, 2026 >) -->
-      <div class="month-nav">
-        <button type="button" class="nav-arrow" id="prevMonthBtn" aria-label="Previous Month">
-          <svg width="9" height="16" viewBox="0 0 9 16" fill="none">
-            <path d="M8 15L1 8L8 1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="url(#gradLeft)"/>
-            <defs>
-              <linearGradient id="gradLeft" x1="9.37" y1="-10.32" x2="-4.97" y2="-7.58" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#0FA0BF"/>
-                <stop offset="1" stop-color="#01344F"/>
-              </linearGradient>
-            </defs>
-          </svg>
-        </button>
-
-        <div class="month-pill" id="monthLabel">Jan, 2026</div>
-
-        <button type="button" class="nav-arrow" id="nextMonthBtn" aria-label="Next Month">
-          <svg width="9" height="16" viewBox="0 0 9 16" fill="none">
-            <path d="M1 1L8 8L1 15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="url(#gradRight)"/>
-            <defs>
-              <linearGradient id="gradRight" x1="9.37" y1="-10.32" x2="-4.97" y2="-7.58" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#0FA0BF"/>
-                <stop offset="1" stop-color="#01344F"/>
-              </linearGradient>
-            </defs>
-          </svg>
-        </button>
+    <!-- =====================================
+         PAGE 1: HISTORY (FRAME 1)
+         ===================================== -->
+    <main id="pageHistory">
+      <div class="summary-box">
+        <div class="summary-col">
+          <div class="summary-label">Income</div>
+          <div class="summary-val" id="summaryIncome">Rp10.000.000</div>
+        </div>
+        <div class="summary-sep"></div>
+        <div class="summary-col">
+          <div class="summary-label">Expense</div>
+          <div class="summary-val" id="summaryExpense">Rp3.250.000</div>
+        </div>
       </div>
 
-      <!-- Summary Card -->
-      <div class="summary-card">
-        <div class="summary-stats">
-          <div class="stat-box">
-            <div class="stat-label">Income</div>
-            <div class="stat-value" id="totalIncomeEl">Rp10.000.000</div>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-box">
-            <div class="stat-label">Expense</div>
-            <div class="stat-value" id="totalExpenseEl">Rp3.250.000</div>
-          </div>
-        </div>
+      <button type="button" class="journal-btn" id="openJournalBtn">
+        <svg width="18" height="16" viewBox="0 0 18 16" fill="none">
+          <path d="M14.5001 15.0001H3.50009C3.03544 15.0001 2.80315 14.9999 2.60995 14.9615C1.81657 14.8037 1.19633 14.1836 1.03852 13.3902C1.00009 13.197 1.00009 12.9648 1.00009 12.5001C1.00009 12.0355 1.00009 11.8031 1.03852 11.6099C1.19633 10.8166 1.81657 10.1963 2.60995 10.0385C2.80315 10.0001 3.03544 10.0001 3.50009 10.0001H14.5001C14.9647 10.0001 15.1971 10.0001 15.3903 10.0385C16.1837 10.1963 16.8037 10.8166 16.9615 11.6099C16.9999 11.8031 16.9999 12.0354 16.9999 12.5001C16.9999 12.9647 16.9999 13.1971 16.9615 13.3903C16.8037 14.1836 16.1837 14.8037 15.3903 14.9615C15.1971 14.9999 14.9647 15.0001 14.5001 15.0001ZM14.5001 6.00008H3.50009C3.03544 6.00008 2.80315 5.99994 2.60995 5.96151C1.81657 5.8037 1.19633 5.1836 1.03852 4.39022C1.00009 4.19702 1.00009 3.96478 1.00009 3.50013C1.00009 3.03547 1.00009 2.80315 1.03852 2.60995C1.19633 1.81657 1.81657 1.19633 2.60995 1.03851C2.80315 1.00008 3.03544 1.00008 3.50009 1.00008H14.5001C14.9647 1.00008 15.1971 1.00008 15.3903 1.03851C16.1837 1.19633 16.8037 1.81657 16.9615 2.60995C16.9999 2.80314 16.9999 3.03543 16.9999 3.50008C16.9999 3.96473 16.9999 4.19707 16.9615 4.39026C16.8037 5.18365 16.1837 5.8037 15.3903 5.96151C15.1971 5.99994 14.9647 6.00008 14.5001 6.00008Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
+        </svg>
+        <span>Daily Financial Journal</span>
+      </button>
 
-        <button type="button" class="btn-add-tx" id="openAddPageBtn">
-          <svg width="21" height="21" viewBox="0 0 22 22" fill="none">
-            <path d="M6.31 10.75H10.75M10.75 10.75H15.19M10.75 10.75V15.19M10.75 10.75V6.31M10.75 20.75C5.23 20.75 0.75 16.27 0.75 10.75C0.75 5.23 5.23 0.75 10.75 0.75C16.27 0.75 20.75 5.23 20.75 10.75C20.75 16.27 16.27 20.75 10.75 20.75Z"
-              stroke="#B5FF00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Add Transactions</span>
-        </button>
+      <div class="day-groups" id="historyList"></div>
+    </main>
+
+    <!-- =====================================
+         PAGE 2 & 3: INSIGHTS (FRAME 2 & 3)
+         ===================================== -->
+    <section id="pageInsights" class="hidden">
+      <div class="sub-toggle">
+        <button type="button" class="pill-toggle active" id="insightExpenseBtn">Expense</button>
+        <button type="button" class="pill-toggle" id="insightIncomeBtn">Income</button>
       </div>
 
-      <!-- List Transaksi (Tap item langsung masuk ke halaman Modify) -->
-      <div class="tx-groups" id="txContainer"></div>
-    </div>
+      <h2 class="section-heading" id="insightCatHeading">Expense Category</h2>
+      <div class="stacked-bar" id="stackedBar"></div>
+      <div class="legend-list" id="legendList"></div>
 
-    <!-- ==========================================
-         VIEW 2: HALAMAN ADD TRANSACTION
-         ========================================== -->
-    <div id="viewAdd" class="hidden">
-      <div class="subpage-header">
-        <button type="button" class="btn-back" onclick="showMainView()">
-          <svg width="7" height="12" viewBox="0 0 9 16" fill="none">
-            <path d="M8 15L1 8L8 1" stroke="#01344F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Back</span>
-        </button>
-        <h2 class="subpage-title">Add Transaction</h2>
-        <div style="width: 60px;"></div>
+      <h2 class="section-heading" id="insightListHeading">Expense List</h2>
+      <div id="insightTxList"></div>
+
+      <button type="button" class="expand-link" id="expandViewBtn">Expand View</button>
+      <button type="button" class="pdf-btn" id="exportPdfBtn">Monthly Report as PDF</button>
+    </section>
+  </div>
+
+  <!-- FLOATING ACTION BUTTON "+" DI KANAN BAWAH -->
+  <button type="button" class="fab-add" id="fabAddBtn" aria-label="Tambah Transaksi Baru" title="Tambah Transaksi Baru">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M12 5V19M5 12H19" stroke="#B5FF00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <!-- MODAL DUMMY TAMBAH TRANSAKSI BARU -->
+  <div id="addTxModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span class="modal-title">Add New Transaction</span>
+        <button type="button" class="modal-close" id="closeAddModal">&times;</button>
       </div>
-
-      <form id="addForm">
-        <div class="amount-hero-card">
-          <div class="type-switch" id="addTypeSwitch">
-            <button type="button" class="type-option active expense" data-type="expense">Expense</button>
-            <button type="button" class="type-option income" data-type="income">Income</button>
+      <form id="dummyTxForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txType">Type</label>
+            <select id="txType">
+              <option value="expense">Expense (-Rp)</option>
+              <option value="income">Income (+Rp)</option>
+            </select>
           </div>
-          <label class="amount-input-label" for="addAmount">Amount</label>
-          <div class="amount-input-wrap">
-            <span class="amount-rp">Rp</span>
-            <input type="text" inputmode="numeric" id="addAmount" class="amount-field" placeholder="100.000" required />
-          </div>
-        </div>
-
-        <div class="form-card">
-          <div class="field-group">
-            <label>Date</label>
-            <input type="hidden" id="addDate" required />
-            <button type="button" class="date-trigger-btn" id="addDateTrigger" onclick="openCalendarPicker('addDate', 'addDateTrigger')">
-              <span id="addDateDisplay">Fri, 02/01/2026</span>
-              <span class="date-trigger-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/>
-                  <path d="M16 2V6M8 2V6M3 10H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-              </span>
-            </button>
-          </div>
-
-          <div class="field-group">
-            <label for="addTitle">Description</label>
-            <input type="text" id="addTitle" placeholder="Contoh: Makan siang nasi Nan Kanduang" required />
-          </div>
-
-          <div class="field-row">
-            <div class="field-group">
-              <label for="addAccount">Account</label>
-              <select id="addAccount">
-                <option value="Bank BCA">Bank BCA</option>
-                <option value="Bank BNI">Bank BNI</option>
-                <option value="Bank Mandiri">Bank Mandiri</option>
-                <option value="GoPay">GoPay</option>
-                <option value="Cash">Cash</option>
-              </select>
-            </div>
-            <div class="field-group">
-              <label for="addCategory">Category</label>
-              <input type="text" id="addCategory" list="catSuggestions" placeholder="Konsumsi" required />
-            </div>
+          <div class="form-group">
+            <label for="txAmount">Amount (Rp)</label>
+            <input type="number" id="txAmount" placeholder="150000" min="1" required />
           </div>
         </div>
-
-        <button type="submit" class="btn-primary-action">Save Transaction</button>
+        <div class="form-group">
+          <label for="txTitle">Description</label>
+          <input type="text" id="txTitle" placeholder="Contoh: Makan siang / Freelance" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txBank">Account</label>
+            <select id="txBank">
+              <option value="Bank BCA">Bank BCA</option>
+              <option value="Bank BNI">Bank BNI</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="txCategory">Category</label>
+            <input type="text" id="txCategory" placeholder="Konsumsi / Gaji Bulanan" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txDate">Date</label>
+            <input type="date" id="txDate" value="2026-01-02" required />
+          </div>
+          <div class="form-group">
+            <label for="txTag">Quadrant / Tag (Opsional)</label>
+            <input type="text" id="txTag" placeholder="Employee" />
+          </div>
+        </div>
+        <button type="submit" class="pdf-btn" style="margin-top: 6px;">Save Transaction</button>
       </form>
-    </div>
-
-    <!-- ==========================================
-         VIEW 3: HALAMAN MODIFY TRANSACTION
-         ========================================== -->
-    <div id="viewModify" class="hidden">
-      <div class="subpage-header">
-        <button type="button" class="btn-back" onclick="showMainView()">
-          <svg width="7" height="12" viewBox="0 0 9 16" fill="none">
-            <path d="M8 15L1 8L8 1" stroke="#01344F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Back</span>
-        </button>
-        <h2 class="subpage-title">Modify</h2>
-        <div style="width: 60px;"></div>
-      </div>
-
-      <form id="modifyForm">
-        <input type="hidden" id="modId" />
-
-        <div class="amount-hero-card">
-          <div class="type-switch" id="modTypeSwitch">
-            <button type="button" class="type-option active expense" data-type="expense">Expense</button>
-            <button type="button" class="type-option income" data-type="income">Income</button>
-          </div>
-          <label class="amount-input-label" for="modAmount">Modify Amount</label>
-          <div class="amount-input-wrap">
-            <span class="amount-rp">Rp</span>
-            <input type="text" inputmode="numeric" id="modAmount" class="amount-field" placeholder="0" required />
-          </div>
-        </div>
-
-        <div class="form-card">
-          <div class="field-group">
-            <label>Date</label>
-            <input type="hidden" id="modDate" required />
-            <button type="button" class="date-trigger-btn" id="modDateTrigger" onclick="openCalendarPicker('modDate', 'modDateTrigger')">
-              <span id="modDateDisplay">Fri, 02/01/2026</span>
-              <span class="date-trigger-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/>
-                  <path d="M16 2V6M8 2V6M3 10H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-              </span>
-            </button>
-          </div>
-
-          <div class="field-group">
-            <label for="modTitle">Description</label>
-            <input type="text" id="modTitle" required />
-          </div>
-
-          <div class="field-row">
-            <div class="field-group">
-              <label for="modAccount">Account</label>
-              <select id="modAccount">
-                <option value="Bank BCA">Bank BCA</option>
-                <option value="Bank BNI">Bank BNI</option>
-                <option value="Bank Mandiri">Bank Mandiri</option>
-                <option value="GoPay">GoPay</option>
-                <option value="Cash">Cash</option>
-              </select>
-            </div>
-            <div class="field-group">
-              <label for="modCategory">Category</label>
-              <input type="text" id="modCategory" list="catSuggestions" required />
-            </div>
-          </div>
-        </div>
-
-        <button type="submit" class="btn-primary-action">Save Changes</button>
-        <button type="button" class="btn-delete-action" id="deleteTxBtn">Delete Transaction</button>
-      </form>
-    </div>
-
-    <datalist id="catSuggestions">
-      <option value="Konsumsi"></option>
-      <option value="Kebutuhan Kos"></option>
-      <option value="Gaji Bulanan"></option>
-      <option value="Miscellaneous"></option>
-      <option value="Transportasi"></option>
-    </datalist>
-
-    <!-- ==========================================
-         BOTTOM-SHEET CALENDAR PICKER (Sesuai Gambar)
-         ========================================== -->
-    <div id="calendarOverlay" class="cal-overlay hidden">
-      <div class="cal-sheet" role="dialog" aria-modal="true" aria-label="Select Date">
-        <div class="cal-topbar">
-          <span class="cal-topbar-title">Date</span>
-          <div class="cal-topbar-actions">
-            <button type="button" class="cal-today-btn" id="calTodayBtn">Today</button>
-            <button type="button" class="cal-close-btn" id="calCloseBtn" aria-label="Close">&times;</button>
-          </div>
-        </div>
-
-        <div class="cal-month-bar">
-          <button type="button" class="cal-month-arrow" id="calPrevMonth" aria-label="Previous Month">
-            <svg width="9" height="16" viewBox="0 0 9 16" fill="none">
-              <path d="M8 15L1 8L8 1" stroke="#01344F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-          <span class="cal-month-label" id="calMonthLabel">Dec 2026</span>
-          <button type="button" class="cal-month-arrow" id="calNextMonth" aria-label="Next Month">
-            <svg width="9" height="16" viewBox="0 0 9 16" fill="none">
-              <path d="M1 1L8 8L1 15" stroke="#01344F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="cal-weekdays">
-          <div class="cal-weekday sun">Sun</div>
-          <div class="cal-weekday">Mon</div>
-          <div class="cal-weekday">Tue</div>
-          <div class="cal-weekday">Wed</div>
-          <div class="cal-weekday">Thu</div>
-          <div class="cal-weekday">Fri</div>
-          <div class="cal-weekday sat">Sat</div>
-        </div>
-
-        <div class="cal-grid" id="calGrid"></div>
-      </div>
     </div>
   </div>
 
+  <!-- MODAL DAILY FINANCIAL JOURNAL -->
+  <div id="journalModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span class="modal-title">Daily Financial Journal</span>
+        <button type="button" class="modal-close" id="closeJournalModal">&times;</button>
+      </div>
+      <div class="form-group">
+        <label for="journalText">Catatan &amp; Refleksi Keuangan Hari Ini</label>
+        <textarea id="journalText" rows="4" placeholder="Tulis evaluasi pengeluaran atau rencana cashflow hari ini..."></textarea>
+      </div>
+      <button type="button" class="pdf-btn" id="saveJournalBtn">Save Journal Note</button>
+    </div>
+  </div>
+
+  <div id="toastEl" class="toast hidden"></div>
+
   <script>
-    /* ==========================================
-       1. ANTI-ZOOM LOCK (Pinch & Double-Tap)
-       ========================================== */
-    (function lockZoom() {
-      document.addEventListener('touchmove', function (e) {
-        if (e.touches && e.touches.length > 1) {
-          e.preventDefault();
-        }
-      }, { passive: false });
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const PALETTE = ['#FE6767', '#1993C7', '#6A19C7', '#00E741', '#F59E0B', '#0FA0BF'];
 
-      let lastTouchEnd = 0;
-      document.addEventListener('touchend', function (e) {
-        const now = Date.now();
-        if (now - lastTouchEnd <= 300) {
-          e.preventDefault();
-        }
-        lastTouchEnd = now;
-      }, { passive: false });
+    let currentYear = 2026;
+    let currentMonth = 0; // Jan 2026
+    let activeMainTab = 'history'; // 'history' | 'insights'
+    let insightMode = 'expense'; // 'expense' | 'income'
+    let expandedInsightList = false;
 
-      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evt) {
-        document.addEventListener(evt, function (e) {
-          e.preventDefault();
-        }, { passive: false });
-      });
-    })();
+    // Data awal disesuaikan dengan Frame 1, Frame 2, dan Frame 3
+    let transactions = [
+      // Frame 1 - Tue, 2 Jan
+      { id: 1, date: '2026-01-02', bank: 'Bank BCA', category: 'Konsumsi', tag: '', title: 'Makan siang nasi Nan Kanduang', type: 'expense', amount: 100000 },
+      { id: 2, date: '2026-01-02', bank: 'Bank BNI', category: 'Kebutuhan Kos', tag: '', title: 'Bayar WIFI Kamar Kosan', type: 'expense', amount: 150000 },
+      { id: 3, date: '2026-01-02', bank: 'Bank BNI', category: 'Gaji Bulanan', tag: 'Employee', title: 'Gajian bulan Desember', type: 'income', amount: 10000000 },
+      { id: 4, date: '2026-01-02', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Perbaiki laptop', type: 'expense', amount: 1000000 },
+      { id: 5, date: '2026-01-02', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Beli tiket pesawat Padang-Batam', type: 'expense', amount: 2000000 },
 
-    /* ==========================================
-       2. DATA & STATE APLIKASI FFINANCE
-       ========================================== */
-    const STORAGE_KEY = 'ffinance_app_data_v1';
+      // Frame 1 - Mon, 1 Jan
+      { id: 6, date: '2026-01-01', bank: 'Bank BCA', category: 'Konsumsi', tag: '', title: 'Makan siang nasi Nan Kanduang', type: 'expense', amount: 100000 },
+      { id: 7, date: '2026-01-01', bank: 'Bank BNI', category: 'Kebutuhan Kos', tag: '', title: 'Bayar WIFI Kamar Kosan', type: 'expense', amount: 150000 },
+      { id: 8, date: '2026-01-01', bank: 'Bank BNI', category: 'Gaji Bulanan', tag: 'Employee', title: 'Gajian bulan Desember', type: 'income', amount: 5000000 },
+      { id: 9, date: '2026-01-01', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Perbaiki laptop', type: 'expense', amount: 1000000 },
+      { id: 10, date: '2026-01-01', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Beli tiket pesawat Padang-Batam', type: 'expense', amount: 1000000 },
 
-    const DEFAULT_TRANSACTIONS = [
-      { id: 1, date: '2026-01-02', account: 'Bank BCA', category: 'Konsumsi', title: 'Makan siang nasi Nan Kanduang', type: 'expense', amount: 100000 },
-      { id: 2, date: '2026-01-02', account: 'Bank BNI', category: 'Kebutuhan Kos', title: 'Bayar WIFI Kamar Kosan', type: 'expense', amount: 150000 },
-      { id: 3, date: '2026-01-02', account: 'Bank BNI', category: 'Gaji Bulanan', title: 'Gajian bulan Desember', type: 'income', amount: 10000000 },
-      { id: 4, date: '2026-01-02', account: 'Bank BNI', category: 'Miscellaneous', title: 'Perbaiki laptop', type: 'expense', amount: 1000000 },
-      { id: 5, date: '2026-01-02', account: 'Bank BNI', category: 'Miscellaneous', title: 'Beli tiket pesawat Padang-Batam', type: 'expense', amount: 2000000 },
-      { id: 6, date: '2026-01-01', account: 'Bank BCA', category: 'Konsumsi', title: 'Makan siang nasi Nan Kanduang', type: 'expense', amount: 100000 },
-      { id: 7, date: '2026-01-01', account: 'Bank BNI', category: 'Kebutuhan Kos', title: 'Bayar WIFI Kamar Kosan', type: 'expense', amount: 150000 },
-      { id: 8, date: '2026-01-01', account: 'Bank BNI', category: 'Gaji Bulanan', title: 'Gajian bulan Desember', type: 'income', amount: 10000000 },
-      { id: 9, date: '2026-01-01', account: 'Bank BNI', category: 'Miscellaneous', title: 'Perbaiki laptop', type: 'expense', amount: 1000000 },
-      { id: 10, date: '2026-01-01', account: 'Bank BNI', category: 'Miscellaneous', title: 'Beli tiket pesawat Padang-Batam', type: 'expense', amount: 2000000 }
+      // Tambahan data sesuai Frame 3 (Income Insights)
+      { id: 11, date: '2026-01-03', bank: 'Bank BCA', category: 'Freelance', tag: 'Self-Employed', title: 'Upwork Gigs', type: 'income', amount: 3000000 }
     ];
 
-    let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_TRANSACTIONS;
-    let currentYear = 2026;
-    let currentMonth = 0; // 0 = Jan
-    let addType = 'expense';
-    let modType = 'expense';
-
-    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-    function saveStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    function formatRp(num, spaceAfterRp = false) {
+      const formatted = Math.round(Number(num || 0)).toLocaleString('id-ID');
+      return spaceAfterRp ? `Rp ${formatted}` : `Rp${formatted}`;
     }
 
-    function formatDigits(num) {
-      return Math.round(Number(num || 0)).toLocaleString('id-ID');
-    }
-
-    function parseDigits(str) {
-      return parseInt(String(str || '').replace(/[^0-9]/g, ''), 10) || 0;
-    }
-
-    function formatRupiah(num, withSpace = false) {
-      const f = formatDigits(num);
-      return withSpace ? `Rp ${f}` : `Rp${f}`;
-    }
-
-    function toIsoDate(year, monthIndex, day) {
-      return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-
-    function getTodayIso() {
-      const now = new Date();
-      return toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
-    }
-
-    // Format ala referensi gambar: "Sat, 12/12/2026"
-    function formatInputDateDisplay(isoDate) {
-      if (!isoDate) return '-';
-      const [y, m, d] = isoDate.split('-').map(Number);
+    function formatDateLabel(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
-      const dayName = DAYS_SHORT[dt.getDay()];
-      return `${dayName}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+      return `${DAYS_SHORT[dt.getDay()]}, ${d} ${MONTHS[m - 1]}`;
     }
 
-    function formatDayHeader(isoDate) {
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return `${DAYS_LONG[dt.getDay()]}, ${d}`;
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
     }
 
-    function setFieldDate(inputId, displayId, isoDate) {
-      document.getElementById(inputId).value = isoDate;
-      document.getElementById(displayId).textContent = formatInputDateDisplay(isoDate);
+    function getMonthTransactions() {
+      const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+      return transactions.filter((t) => t.date.startsWith(prefix));
     }
 
-    function attachAutoFormatAmount(inputEl) {
-      inputEl.addEventListener('input', () => {
-        const raw = parseDigits(inputEl.value);
-        inputEl.value = raw > 0 ? formatDigits(raw) : '';
-      });
-    }
+    function renderHistory() {
+      const list = getMonthTransactions();
+      let totalInc = 0;
+      let totalExp = 0;
 
-    attachAutoFormatAmount(document.getElementById('addAmount'));
-    attachAutoFormatAmount(document.getElementById('modAmount'));
-
-    /* ==========================================
-       3. CUSTOM BOTTOM-SHEET CALENDAR PICKER
-       ========================================== */
-    let activeDateInputId = null;
-    let activeDateDisplayId = null;
-    let activeTriggerBtnId = null;
-    let calViewYear = 2026;
-    let calViewMonth = 0;
-    let calSelectedIso = '2026-01-02';
-
-    const calOverlay = document.getElementById('calendarOverlay');
-
-    window.openCalendarPicker = function (inputId, triggerBtnId) {
-      activeDateInputId = inputId;
-      activeDateDisplayId = inputId === 'addDate' ? 'addDateDisplay' : 'modDateDisplay';
-      activeTriggerBtnId = triggerBtnId;
-
-      document.querySelectorAll('.date-trigger-btn').forEach((b) => b.classList.remove('active'));
-      document.getElementById(triggerBtnId).classList.add('active');
-
-      const currentVal = document.getElementById(inputId).value || getTodayIso();
-      calSelectedIso = currentVal;
-      const [y, m] = currentVal.split('-').map(Number);
-      calViewYear = y;
-      calViewMonth = m - 1;
-
-      renderCalendarGrid();
-      calOverlay.classList.remove('hidden');
-    };
-
-    function closeCalendarPicker() {
-      calOverlay.classList.add('hidden');
-      if (activeTriggerBtnId) {
-        const btn = document.getElementById(activeTriggerBtnId);
-        if (btn) btn.classList.remove('active');
-      }
-    }
-
-    function applyPickedDate(isoDate) {
-      calSelectedIso = isoDate;
-      if (activeDateInputId && activeDateDisplayId) {
-        setFieldDate(activeDateInputId, activeDateDisplayId, isoDate);
-      }
-      closeCalendarPicker();
-    }
-
-    function renderCalendarGrid() {
-      document.getElementById('calMonthLabel').textContent = `${MONTHS_SHORT[calViewMonth]} ${calViewYear}`;
-
-      const firstDayOfWeek = new Date(calViewYear, calViewMonth, 1).getDay(); // 0 = Sun
-      const daysInCurrentMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-      const daysInPrevMonth = new Date(calViewYear, calViewMonth, 0).getDate();
-      const todayIso = getTodayIso();
-
-      // Tampilkan 35 atau 42 sel (5 atau 6 baris penuh persis seperti grid kalender di gambar)
-      const totalCells = firstDayOfWeek + daysInCurrentMonth > 35 ? 42 : 35;
-      const cells = [];
-
-      for (let i = 0; i < totalCells; i++) {
-        const dayOfWeek = i % 7;
-        let cellYear = calViewYear;
-        let cellMonth = calViewMonth;
-        let dayNum = 1;
-        let isOutside = false;
-
-        if (i < firstDayOfWeek) {
-          // Sisa hari bulan sebelumnya
-          isOutside = true;
-          dayNum = daysInPrevMonth - firstDayOfWeek + i + 1;
-          cellMonth--;
-          if (cellMonth < 0) {
-            cellMonth = 11;
-            cellYear--;
-          }
-        } else if (i >= firstDayOfWeek + daysInCurrentMonth) {
-          // Awal hari bulan berikutnya
-          isOutside = true;
-          dayNum = i - (firstDayOfWeek + daysInCurrentMonth) + 1;
-          cellMonth++;
-          if (cellMonth > 11) {
-            cellMonth = 0;
-            cellYear++;
-          }
-        } else {
-          dayNum = i - firstDayOfWeek + 1;
-        }
-
-        const iso = toIsoDate(cellYear, cellMonth, dayNum);
-        const classes = ['cal-cell'];
-        if (dayOfWeek === 0) classes.push('sun');
-        if (dayOfWeek === 6) classes.push('sat');
-        if (isOutside) classes.push('outside');
-        if (iso === todayIso) classes.push('today-mark');
-        if (iso === calSelectedIso) classes.push('selected');
-
-        cells.push(`<button type="button" class="${classes.join(' ')}" data-iso="${iso}">${dayNum}</button>`);
-      }
-
-      const gridEl = document.getElementById('calGrid');
-      gridEl.innerHTML = cells.join('');
-
-      gridEl.querySelectorAll('.cal-cell').forEach((cellBtn) => {
-        cellBtn.addEventListener('click', () => {
-          applyPickedDate(cellBtn.dataset.iso);
-        });
-      });
-    }
-
-    document.getElementById('calPrevMonth').addEventListener('click', () => {
-      calViewMonth--;
-      if (calViewMonth < 0) {
-        calViewMonth = 11;
-        calViewYear--;
-      }
-      renderCalendarGrid();
-    });
-
-    document.getElementById('calNextMonth').addEventListener('click', () => {
-      calViewMonth++;
-      if (calViewMonth > 11) {
-        calViewMonth = 0;
-        calViewYear++;
-      }
-      renderCalendarGrid();
-    });
-
-    document.getElementById('calTodayBtn').addEventListener('click', () => {
-      applyPickedDate(getTodayIso());
-    });
-
-    document.getElementById('calCloseBtn').addEventListener('click', closeCalendarPicker);
-
-    calOverlay.addEventListener('click', (e) => {
-      if (e.target === calOverlay) closeCalendarPicker();
-    });
-
-    /* ==========================================
-       4. NAVIGASI HALAMAN (Transactions / Add / Modify)
-       ========================================== */
-    window.showMainView = function () {
-      closeCalendarPicker();
-      document.getElementById('viewTransactions').classList.remove('hidden');
-      document.getElementById('viewAdd').classList.add('hidden');
-      document.getElementById('viewModify').classList.add('hidden');
-      window.scrollTo(0, 0);
-      render();
-    };
-
-    function showAddView() {
-      document.getElementById('viewTransactions').classList.add('hidden');
-      document.getElementById('viewAdd').classList.remove('hidden');
-      document.getElementById('viewModify').classList.add('hidden');
-      document.getElementById('addForm').reset();
-      setSwitchType('addTypeSwitch', 'expense');
-      addType = 'expense';
-
-      const defaultDate = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-02`;
-      setFieldDate('addDate', 'addDateDisplay', defaultDate);
-      window.scrollTo(0, 0);
-    }
-
-    window.openModifyView = function (id) {
-      const tx = transactions.find((t) => t.id === id);
-      if (!tx) return;
-
-      document.getElementById('modId').value = tx.id;
-      document.getElementById('modAmount').value = formatDigits(tx.amount);
-      document.getElementById('modTitle').value = tx.title;
-      document.getElementById('modCategory').value = tx.category;
-      setFieldDate('modDate', 'modDateDisplay', tx.date);
-
-      const accSel = document.getElementById('modAccount');
-      if (![...accSel.options].some((o) => o.value === tx.account)) {
-        const opt = document.createElement('option');
-        opt.value = tx.account;
-        opt.textContent = tx.account;
-        accSel.appendChild(opt);
-      }
-      accSel.value = tx.account;
-
-      modType = tx.type;
-      setSwitchType('modTypeSwitch', modType);
-
-      document.getElementById('viewTransactions').classList.add('hidden');
-      document.getElementById('viewAdd').classList.add('hidden');
-      document.getElementById('viewModify').classList.remove('hidden');
-      window.scrollTo(0, 0);
-    };
-
-    function setSwitchType(containerId, type) {
-      const container = document.getElementById(containerId);
-      container.querySelectorAll('.type-option').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.type === type);
-      });
-    }
-
-    document.querySelectorAll('#addTypeSwitch .type-option').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        addType = btn.dataset.type;
-        setSwitchType('addTypeSwitch', addType);
-      });
-    });
-
-    document.querySelectorAll('#modTypeSwitch .type-option').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        modType = btn.dataset.type;
-        setSwitchType('modTypeSwitch', modType);
-      });
-    });
-
-    /* ==========================================
-       5. RENDER DAFTAR TRANSAKSI & SUMMARY
-       ========================================== */
-    function render() {
-      document.getElementById('monthLabel').textContent = `${MONTHS_SHORT[currentMonth]}, ${currentYear}`;
-
-      const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-      const monthlyTx = transactions.filter((t) => t.date.startsWith(monthPrefix));
-
-      let incomeSum = 0;
-      let expenseSum = 0;
-      monthlyTx.forEach((t) => {
-        if (t.type === 'income') incomeSum += Number(t.amount);
-        else expenseSum += Number(t.amount);
+      list.forEach((t) => {
+        if (t.type === 'income') totalInc += t.amount;
+        else totalExp += t.amount;
       });
 
-      document.getElementById('totalIncomeEl').textContent = formatRupiah(incomeSum, false);
-      document.getElementById('totalExpenseEl').textContent = formatRupiah(expenseSum, false);
+      document.getElementById('summaryIncome').textContent = formatRp(totalInc, false);
+      document.getElementById('summaryExpense').textContent = formatRp(totalExp, false);
 
-      const container = document.getElementById('txContainer');
-      if (monthlyTx.length === 0) {
-        container.innerHTML = `<div class="empty-state">Belum ada transaksi di ${MONTHS_SHORT[currentMonth]}, ${currentYear}.<br/>Tap <strong>Add Transactions</strong> untuk mencatat.</div>`;
+      const container = document.getElementById('historyList');
+      if (list.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#949494; font-size:13px; padding:32px 0;">Belum ada transaksi pada ${MONTHS[currentMonth]}, ${currentYear}.</div>`;
         return;
       }
 
       const grouped = {};
-      monthlyTx
+      [...list]
         .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
         .forEach((t) => {
           if (!grouped[t.date]) grouped[t.date] = [];
@@ -1286,37 +722,128 @@
         });
 
       container.innerHTML = Object.entries(grouped)
-        .map(([date, items]) => `
-          <section>
-            <div class="day-header">${formatDayHeader(date)}</div>
-            ${items.map((item) => `
-              <button type="button" class="tx-item" onclick="openModifyView(${item.id})">
-                <div class="tx-left">
-                  <div class="tx-meta">
-                    <span>${item.account}</span>
-                    <span class="meta-dot"></span>
-                    <span>${item.category}</span>
-                  </div>
-                  <div class="tx-title">${item.title}</div>
+        .map(([date, items]) => {
+          const dayInc = items.filter((i) => i.type === 'income').reduce((s, i) => s + i.amount, 0);
+          const dayExp = items.filter((i) => i.type === 'expense').reduce((s, i) => s + i.amount, 0);
+
+          return `
+            <section>
+              <div class="day-header">
+                <span>${formatDateLabel(date)}</span>
+                <div class="day-totals">
+                  <span class="day-inc">${formatRp(dayInc, true)}</span>
+                  <span class="day-exp">${formatRp(dayExp, true)}</span>
                 </div>
-                <div class="tx-amount ${item.type}">${formatRupiah(item.amount, true)}</div>
-              </button>
-            `).join('')}
-          </section>
-        `)
+              </div>
+              ${items.map((item) => {
+                const sign = item.type === 'income' ? '+' : '-';
+                return `
+                  <div class="tx-row">
+                    <div>
+                      <div class="tx-meta">
+                        <span>${item.bank}</span>
+                        <span class="dot"></span>
+                        <span>${item.category}</span>
+                        ${item.tag ? `<span class="dot"></span><span>${item.tag}</span>` : ''}
+                      </div>
+                      <div class="tx-title">${item.title}</div>
+                    </div>
+                    <div class="tx-amt ${item.type}">${sign}${formatRp(item.amount, true)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </section>
+          `;
+        })
         .join('');
     }
 
-    /* ==========================================
-       6. EVENT LISTENERS (Month, Add, Modify, Delete)
-       ========================================== */
+    function renderInsights() {
+      const isExp = insightMode === 'expense';
+      document.getElementById('insightExpenseBtn').classList.toggle('active', isExp);
+      document.getElementById('insightIncomeBtn').classList.toggle('active', !isExp);
+      document.getElementById('insightCatHeading').textContent = isExp ? 'Expense Category' : 'Income Category';
+      document.getElementById('insightListHeading').textContent = isExp ? 'Expense List' : 'Income List';
+
+      const filtered = getMonthTransactions().filter((t) => t.type === insightMode);
+      const total = filtered.reduce((s, t) => s + t.amount, 0);
+
+      // Agregasi per kategori
+      const byCat = {};
+      filtered.forEach((t) => {
+        byCat[t.category] = (byCat[t.category] || 0) + t.amount;
+      });
+
+      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      const barEl = document.getElementById('stackedBar');
+      const legendEl = document.getElementById('legendList');
+
+      if (entries.length === 0 || total === 0) {
+        barEl.innerHTML = '';
+        legendEl.innerHTML = `<div style="color:#949494; font-size:13px;">Belum ada data ${insightMode} di bulan ini.</div>`;
+      } else {
+        barEl.innerHTML = entries
+          .map(([cat, amt], idx) => {
+            const pct = (amt / total) * 100;
+            const color = PALETTE[idx % PALETTE.length];
+            return `<div class="bar-seg" style="width:${pct}%; background:${color};" title="${cat}: ${Math.round(pct)}%"></div>`;
+          })
+          .join('');
+
+        legendEl.innerHTML = entries
+          .map(([cat, amt], idx) => {
+            const pct = Math.round((amt / total) * 100);
+            const color = PALETTE[idx % PALETTE.length];
+            return `
+              <div class="legend-item">
+                <span class="legend-dot" style="background:${color};"></span>
+                <span><span class="legend-pct">${pct}%</span> ${cat}</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const listEl = document.getElementById('insightTxList');
+      const visibleItems = expandedInsightList ? filtered : filtered.slice(0, 5);
+      const sign = isExp ? '-' : '+';
+
+      listEl.innerHTML = visibleItems
+        .map((item) => `
+          <div class="tx-row">
+            <div>
+              <div class="tx-meta"><span>${item.bank}</span></div>
+              <div class="tx-title">${item.title}</div>
+            </div>
+            <div class="tx-amt ${item.type}">${sign}${formatRp(item.amount, true)}</div>
+          </div>
+        `)
+        .join('');
+
+      const expandBtn = document.getElementById('expandViewBtn');
+      expandBtn.textContent = expandedInsightList ? 'Collapse View' : 'Expand View';
+      expandBtn.classList.toggle('hidden', filtered.length <= 5);
+    }
+
+    function renderAll() {
+      document.getElementById('monthLabel').textContent = `${MONTHS[currentMonth]}, ${currentYear}`;
+      document.getElementById('tabHistory').classList.toggle('active', activeMainTab === 'history');
+      document.getElementById('tabInsights').classList.toggle('active', activeMainTab === 'insights');
+      document.getElementById('pageHistory').classList.toggle('hidden', activeMainTab !== 'history');
+      document.getElementById('pageInsights').classList.toggle('hidden', activeMainTab !== 'insights');
+
+      if (activeMainTab === 'history') renderHistory();
+      else renderInsights();
+    }
+
+    // Event Navigasi Bulan
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
       currentMonth--;
       if (currentMonth < 0) {
         currentMonth = 11;
         currentYear--;
       }
-      render();
+      renderAll();
     });
 
     document.getElementById('nextMonthBtn').addEventListener('click', () => {
@@ -1325,28 +852,78 @@
         currentMonth = 0;
         currentYear++;
       }
-      render();
+      renderAll();
     });
 
-    document.getElementById('openAddPageBtn').addEventListener('click', showAddView);
+    // Event Main Tabs
+    document.getElementById('tabHistory').addEventListener('click', () => {
+      activeMainTab = 'history';
+      renderAll();
+    });
 
-    document.getElementById('addForm').addEventListener('submit', (e) => {
+    document.getElementById('tabInsights').addEventListener('click', () => {
+      activeMainTab = 'insights';
+      renderAll();
+    });
+
+    // Event Sub-Toggle Insights (Frame 2 <-> Frame 3)
+    document.getElementById('insightExpenseBtn').addEventListener('click', () => {
+      insightMode = 'expense';
+      expandedInsightList = false;
+      renderInsights();
+    });
+
+    document.getElementById('insightIncomeBtn').addEventListener('click', () => {
+      insightMode = 'income';
+      expandedInsightList = false;
+      renderInsights();
+    });
+
+    document.getElementById('expandViewBtn').addEventListener('click', () => {
+      expandedInsightList = !expandedInsightList;
+      renderInsights();
+    });
+
+    document.getElementById('exportPdfBtn').addEventListener('click', () => {
+      showToast(`Generating ${MONTHS[currentMonth]} ${currentYear} PDF Report...`);
+      setTimeout(() => window.print(), 400);
+    });
+
+    // Event Floating "+" Button (Dummy Add Transaction)
+    const addModal = document.getElementById('addTxModal');
+    document.getElementById('fabAddBtn').addEventListener('click', () => {
+      document.getElementById('txDate').value = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-02`;
+      addModal.classList.remove('hidden');
+    });
+
+    document.getElementById('closeAddModal').addEventListener('click', () => {
+      addModal.classList.add('hidden');
+    });
+
+    addModal.addEventListener('click', (e) => {
+      if (e.target === addModal) addModal.classList.add('hidden');
+    });
+
+    document.getElementById('dummyTxForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const amount = parseDigits(document.getElementById('addAmount').value);
-      const title = document.getElementById('addTitle').value.trim();
-      const account = document.getElementById('addAccount').value;
-      const category = document.getElementById('addCategory').value.trim() || 'Miscellaneous';
-      const date = document.getElementById('addDate').value;
+      const type = document.getElementById('txType').value;
+      const amount = Number(document.getElementById('txAmount').value);
+      const title = document.getElementById('txTitle').value.trim();
+      const bank = document.getElementById('txBank').value;
+      const category = document.getElementById('txCategory').value.trim() || 'Miscellaneous';
+      const date = document.getElementById('txDate').value;
+      const tag = document.getElementById('txTag').value.trim();
 
-      if (amount <= 0 || !title || !date) return;
+      if (!amount || !title || !date) return;
 
       transactions.unshift({
         id: Date.now(),
         date,
-        account,
+        bank,
         category,
+        tag,
         title,
-        type: addType,
+        type,
         amount
       });
 
@@ -1354,51 +931,32 @@
       currentYear = y;
       currentMonth = m - 1;
 
-      saveStorage();
-      showMainView();
+      e.target.reset();
+      addModal.classList.add('hidden');
+      renderAll();
+      showToast('Dummy transaction added!');
     });
 
-    document.getElementById('modifyForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = Number(document.getElementById('modId').value);
-      const amount = parseDigits(document.getElementById('modAmount').value);
-      const title = document.getElementById('modTitle').value.trim();
-      const account = document.getElementById('modAccount').value;
-      const category = document.getElementById('modCategory').value.trim() || 'Miscellaneous';
-      const date = document.getElementById('modDate').value;
-
-      if (!id || amount <= 0 || !title || !date) return;
-
-      const idx = transactions.findIndex((t) => t.id === id);
-      if (idx !== -1) {
-        transactions[idx] = {
-          ...transactions[idx],
-          amount,
-          title,
-          account,
-          category,
-          date,
-          type: modType
-        };
-      }
-
-      const [y, m] = date.split('-').map(Number);
-      currentYear = y;
-      currentMonth = m - 1;
-
-      saveStorage();
-      showMainView();
+    // Event Daily Financial Journal
+    const journalModal = document.getElementById('journalModal');
+    document.getElementById('openJournalBtn').addEventListener('click', () => {
+      journalModal.classList.remove('hidden');
     });
 
-    document.getElementById('deleteTxBtn').addEventListener('click', () => {
-      const id = Number(document.getElementById('modId').value);
-      if (!id) return;
-      transactions = transactions.filter((t) => t.id !== id);
-      saveStorage();
-      showMainView();
+    document.getElementById('closeJournalModal').addEventListener('click', () => {
+      journalModal.classList.add('hidden');
     });
 
-    render();
+    journalModal.addEventListener('click', (e) => {
+      if (e.target === journalModal) journalModal.classList.add('hidden');
+    });
+
+    document.getElementById('saveJournalBtn').addEventListener('click', () => {
+      journalModal.classList.add('hidden');
+      showToast('Daily Financial Journal saved!');
+    });
+
+    renderAll();
   </script>
 </body>
 </html>
