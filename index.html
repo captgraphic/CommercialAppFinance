@@ -24,26 +24,41 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
 
     html, body {
       width: 100%;
-      min-height: 100%;
-      background: #F4F7F9;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: #FFFFFF;
       font-family: 'Clash Display', -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--navy);
-      display: flex;
-      justify-content: center;
+      -webkit-text-size-adjust: 100%;
     }
 
-    .phone-shell {
+    .screen-wrap {
       width: 100%;
-      max-width: 390px;
-      min-height: 100vh;
+      min-height: 100dvh;
       background: #FFFFFF;
       position: relative;
-      padding: 48px 23px 110px;
-      box-shadow: 0 10px 35px rgba(1, 52, 79, 0.08);
+      padding: clamp(28px, 6vh, 48px) clamp(18px, 5.9vw, 23px) 96px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .content-inner {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
     }
 
     .hidden {
@@ -55,8 +70,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 34px;
-      margin-bottom: 34px;
+      padding: 0 clamp(14px, 8.7vw, 34px);
+      margin-bottom: clamp(22px, 4.2vh, 34px);
     }
 
     .month-arrow {
@@ -67,7 +82,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease;
+      flex-shrink: 0;
     }
 
     .month-arrow:active {
@@ -75,24 +90,28 @@
     }
 
     .month-pill {
-      width: 156px;
-      height: 30px;
+      min-width: 146px;
+      width: clamp(146px, 40.1vw, 156.52px);
+      height: 29.64px;
       background: var(--navy);
-      border-radius: 15px;
+      border-radius: 14.82px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--lime);
-      font-size: 17.5px;
+      font-size: 17.79px;
       font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      padding: 0 14px;
     }
 
-    /* === TABS: HISTORY & INSIGHTS === */
+    /* === MAIN TABS: HISTORY & INSIGHTS === */
     .main-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      padding: 0 11px;
+      gap: clamp(16px, 6.1vw, 24px);
+      padding: 0 clamp(6px, 2.8vw, 11px);
       margin-bottom: 24px;
     }
 
@@ -102,10 +121,13 @@
       font-family: inherit;
       font-size: 15px;
       font-weight: 500;
+      line-height: 1.2;
       color: var(--navy);
-      padding-bottom: 12px;
+      padding-bottom: 13px;
       cursor: pointer;
       position: relative;
+      white-space: nowrap;
+      text-align: center;
     }
 
     .tab-btn.active::after {
@@ -128,10 +150,12 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 11px;
+      padding: 0 8px;
     }
 
     .summary-col {
       flex: 1;
+      min-width: 0;
       text-align: center;
     }
 
@@ -139,19 +163,24 @@
       color: var(--ice);
       font-size: 12px;
       font-weight: 400;
-      margin-bottom: 5px;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      white-space: nowrap;
     }
 
     .summary-val {
       color: var(--ice);
       font-size: 15px;
       font-weight: 600;
+      line-height: 1.1;
+      white-space: nowrap;
     }
 
     .summary-sep {
       width: 1.5px;
       height: 42px;
       background: var(--ice);
+      flex-shrink: 0;
     }
 
     .journal-btn {
@@ -163,18 +192,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 8px;
       color: var(--navy);
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
+      line-height: 1;
       cursor: pointer;
       margin-bottom: 28px;
-      transition: background 0.15s ease;
+      white-space: nowrap;
     }
 
     .journal-btn:active {
-      background: #F0FAFD;
+      background: #F2FAFC;
     }
 
     .day-groups {
@@ -187,16 +217,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 4px 10px;
+      gap: 8px;
+      padding: 0 5px 10px;
       border-bottom: 1px solid var(--navy);
       font-size: 13px;
       font-weight: 500;
+      line-height: 1.1;
+    }
+
+    .day-date-label {
+      color: var(--navy);
+      white-space: nowrap;
     }
 
     .day-totals {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: clamp(10px, 3.6vw, 18px);
+      white-space: nowrap;
     }
 
     .day-inc {
@@ -208,7 +246,7 @@
     }
 
     .tx-row {
-      padding: 12px 0;
+      padding: 13px 0 12px;
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: flex-end;
@@ -216,14 +254,26 @@
       gap: 10px;
     }
 
+    .tx-left {
+      min-width: 0;
+      flex: 1;
+    }
+
     .tx-meta {
       display: flex;
       align-items: center;
       gap: 7px;
       font-size: 13px;
+      font-weight: 400;
+      line-height: 1.15;
       color: var(--muted);
-      margin-bottom: 7px;
-      flex-wrap: wrap;
+      margin-bottom: 8px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .tx-meta span {
+      white-space: nowrap;
     }
 
     .dot {
@@ -232,18 +282,25 @@
       border-radius: 50%;
       background: var(--dot);
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .tx-title {
       font-size: 13px;
       font-weight: 500;
+      line-height: 1.2;
       color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tx-amt {
       font-size: 13px;
       font-weight: 500;
+      line-height: 1.1;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .tx-amt.expense {
@@ -254,7 +311,7 @@
       color: var(--green);
     }
 
-    /* === PAGE 2 & 3: INSIGHTS (EXPENSE & INCOME) === */
+    /* === PAGE 2 & 3: INSIGHTS === */
     .sub-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -268,11 +325,12 @@
       font-family: inherit;
       font-size: 15px;
       font-weight: 400;
+      line-height: 1;
       cursor: pointer;
       border: 1px solid #B4B4B4;
       background: #FFFFFF;
       color: #B4B4B4;
-      transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .pill-toggle.active {
@@ -284,8 +342,10 @@
     .section-heading {
       font-size: 15px;
       font-weight: 500;
+      line-height: 1.2;
       color: var(--navy);
       margin-bottom: 14px;
+      white-space: nowrap;
     }
 
     .stacked-bar {
@@ -314,14 +374,16 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 12.5px;
+      font-size: 12.49px;
+      line-height: 1.2;
       color: var(--navy);
+      white-space: nowrap;
     }
 
     .legend-dot {
-      width: 12.5px;
-      height: 12.5px;
-      border-radius: 50%;
+      width: 12.49px;
+      height: 12.49px;
+      border-radius: 6.25px;
       flex-shrink: 0;
     }
 
@@ -337,10 +399,13 @@
       text-align: center;
       font-family: inherit;
       font-size: 15px;
+      font-weight: 400;
+      line-height: 1.2;
       color: var(--navy);
       text-decoration: underline;
       cursor: pointer;
       margin: 22px 0 20px;
+      white-space: nowrap;
     }
 
     .pdf-btn {
@@ -353,43 +418,39 @@
       font-family: inherit;
       font-size: 15px;
       font-weight: 400;
+      line-height: 1;
       cursor: pointer;
-      transition: transform 0.12s ease;
+      white-space: nowrap;
     }
 
     .pdf-btn:active {
       transform: scale(0.985);
     }
 
-    /* === DUMMY FLOATING "+" BUTTON === */
+    /* === FLOATING "+" BUTTON === */
     .fab-add {
       position: fixed;
-      right: max(22px, calc(50vw - 173px));
-      bottom: 26px;
-      width: 56px;
-      height: 56px;
+      right: max(20px, calc(50vw - 172px));
+      bottom: max(22px, env(safe-area-inset-bottom, 22px));
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       border: none;
       background: var(--grad-brand);
       color: var(--lime);
-      box-shadow: 0 10px 24px rgba(1, 52, 79, 0.28);
+      box-shadow: 0 10px 24px rgba(1, 52, 79, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       z-index: 50;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    .fab-add:hover {
-      transform: translateY(-2px);
     }
 
     .fab-add:active {
       transform: scale(0.92);
     }
 
-    /* === MODAL TAMBAH TRANSAKSI & JOURNAL === */
+    /* === MODAL === */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -406,13 +467,7 @@
       background: #FFFFFF;
       border-top-left-radius: 20px;
       border-top-right-radius: 20px;
-      padding: 20px 22px 28px;
-      animation: slideUp 0.2s ease-out;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+      padding: 20px 22px calc(24px + env(safe-area-inset-bottom, 0px));
     }
 
     .modal-head {
@@ -463,12 +518,6 @@
       outline: none;
     }
 
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      border-color: var(--teal);
-    }
-
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -487,92 +536,88 @@
       font-size: 12.5px;
       font-weight: 500;
       z-index: 200;
-      box-shadow: 0 6px 18px rgba(1, 52, 79, 0.22);
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <div class="phone-shell">
-    <!-- HEADER NAVIGASI BULAN -->
-    <header class="month-header">
-      <button type="button" class="month-arrow" id="prevMonthBtn" aria-label="Previous Month">
-        <svg width="11" height="19" viewBox="0 0 11 19" fill="none">
-          <path d="M9.48634 17.7869L1.18579 9.48634L9.48634 1.18579" stroke-width="2.37" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
-        </svg>
-      </button>
-      <div class="month-pill" id="monthLabel">Jan, 2026</div>
-      <button type="button" class="month-arrow" id="nextMonthBtn" aria-label="Next Month">
-        <svg width="11" height="19" viewBox="0 0 11 19" fill="none">
-          <path d="M1.18579 1.18579L9.48634 9.48634L1.18579 17.7869" stroke-width="2.37" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
-        </svg>
-      </button>
-    </header>
+  <div class="screen-wrap">
+    <div class="content-inner">
+      <header class="month-header">
+        <button type="button" class="month-arrow" id="prevMonthBtn" aria-label="Previous Month">
+          <svg width="11" height="19" viewBox="0 0 11 19" fill="none">
+            <path d="M9.48634 17.7869L1.18579 9.48634L9.48634 1.18579" stroke-width="2.37158" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
+          </svg>
+        </button>
+        <div class="month-pill" id="monthLabel">Jan, 2026</div>
+        <button type="button" class="month-arrow" id="nextMonthBtn" aria-label="Next Month">
+          <svg width="11" height="19" viewBox="0 0 11 19" fill="none">
+            <path d="M1.18579 1.18579L9.48634 9.48634L1.18579 17.7869" stroke-width="2.37158" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
+          </svg>
+        </button>
+      </header>
 
-    <!-- MAIN TABS: HISTORY vs INSIGHTS -->
-    <nav class="main-tabs">
-      <button type="button" class="tab-btn active" id="tabHistory">History</button>
-      <button type="button" class="tab-btn" id="tabInsights">Insights</button>
-    </nav>
+      <nav class="main-tabs">
+        <button type="button" class="tab-btn active" id="tabHistory">History</button>
+        <button type="button" class="tab-btn" id="tabInsights">Insights</button>
+      </nav>
 
-    <!-- =====================================
-         PAGE 1: HISTORY (FRAME 1)
-         ===================================== -->
-    <main id="pageHistory">
-      <div class="summary-box">
-        <div class="summary-col">
-          <div class="summary-label">Income</div>
-          <div class="summary-val" id="summaryIncome">Rp10.000.000</div>
+      <!-- PAGE 1: HISTORY -->
+      <main id="pageHistory">
+        <div class="summary-box">
+          <div class="summary-col">
+            <div class="summary-label">Income</div>
+            <div class="summary-val" id="summaryIncome">Rp10.000.000</div>
+          </div>
+          <div class="summary-sep"></div>
+          <div class="summary-col">
+            <div class="summary-label">Expense</div>
+            <div class="summary-val" id="summaryExpense">Rp3.250.000</div>
+          </div>
         </div>
-        <div class="summary-sep"></div>
-        <div class="summary-col">
-          <div class="summary-label">Expense</div>
-          <div class="summary-val" id="summaryExpense">Rp3.250.000</div>
+
+        <button type="button" class="journal-btn" id="openJournalBtn">
+          <svg width="18" height="16" viewBox="0 0 18 16" fill="none">
+            <path d="M14.5001 15.0001H3.50009C3.03544 15.0001 2.80315 14.9999 2.60995 14.9615C1.81657 14.8037 1.19633 14.1836 1.03852 13.3902C1.00009 13.197 1.00009 12.9648 1.00009 12.5001C1.00009 12.0355 1.00009 11.8031 1.03852 11.6099C1.19633 10.8166 1.81657 10.1963 2.60995 10.0385C2.80315 10.0001 3.03544 10.0001 3.50009 10.0001H14.5001C14.9647 10.0001 15.1971 10.0001 15.3903 10.0385C16.1837 10.1963 16.8037 10.8166 16.9615 11.6099C16.9999 11.8031 16.9999 12.0354 16.9999 12.5001C16.9999 12.9647 16.9999 13.1971 16.9615 13.3903C16.8037 14.1836 16.1837 14.8037 15.3903 14.9615C15.1971 14.9999 14.9647 15.0001 14.5001 15.0001ZM14.5001 6.00008H3.50009C3.03544 6.00008 2.80315 5.99994 2.60995 5.96151C1.81657 5.8037 1.19633 5.1836 1.03852 4.39022C1.00009 4.19702 1.00009 3.96478 1.00009 3.50013C1.00009 3.03547 1.00009 2.80315 1.03852 2.60995C1.19633 1.81657 1.81657 1.19633 2.60995 1.03851C2.80315 1.00008 3.03544 1.00008 3.50009 1.00008H14.5001C14.9647 1.00008 15.1971 1.00008 15.3903 1.03851C16.1837 1.19633 16.8037 1.81657 16.9615 2.60995C16.9999 2.80314 16.9999 3.03543 16.9999 3.50008C16.9999 3.96473 16.9999 4.19707 16.9615 4.39026C16.8037 5.18365 16.1837 5.8037 15.3903 5.96151C15.1971 5.99994 14.9647 6.00008 14.5001 6.00008Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
+          </svg>
+          <span>Daily Financial Journal</span>
+        </button>
+
+        <div class="day-groups" id="historyList"></div>
+      </main>
+
+      <!-- PAGE 2 & 3: INSIGHTS -->
+      <section id="pageInsights" class="hidden">
+        <div class="sub-toggle">
+          <button type="button" class="pill-toggle active" id="insightExpenseBtn">Expense</button>
+          <button type="button" class="pill-toggle" id="insightIncomeBtn">Income</button>
         </div>
-      </div>
 
-      <button type="button" class="journal-btn" id="openJournalBtn">
-        <svg width="18" height="16" viewBox="0 0 18 16" fill="none">
-          <path d="M14.5001 15.0001H3.50009C3.03544 15.0001 2.80315 14.9999 2.60995 14.9615C1.81657 14.8037 1.19633 14.1836 1.03852 13.3902C1.00009 13.197 1.00009 12.9648 1.00009 12.5001C1.00009 12.0355 1.00009 11.8031 1.03852 11.6099C1.19633 10.8166 1.81657 10.1963 2.60995 10.0385C2.80315 10.0001 3.03544 10.0001 3.50009 10.0001H14.5001C14.9647 10.0001 15.1971 10.0001 15.3903 10.0385C16.1837 10.1963 16.8037 10.8166 16.9615 11.6099C16.9999 11.8031 16.9999 12.0354 16.9999 12.5001C16.9999 12.9647 16.9999 13.1971 16.9615 13.3903C16.8037 14.1836 16.1837 14.8037 15.3903 14.9615C15.1971 14.9999 14.9647 15.0001 14.5001 15.0001ZM14.5001 6.00008H3.50009C3.03544 6.00008 2.80315 5.99994 2.60995 5.96151C1.81657 5.8037 1.19633 5.1836 1.03852 4.39022C1.00009 4.19702 1.00009 3.96478 1.00009 3.50013C1.00009 3.03547 1.00009 2.80315 1.03852 2.60995C1.19633 1.81657 1.81657 1.19633 2.60995 1.03851C2.80315 1.00008 3.03544 1.00008 3.50009 1.00008H14.5001C14.9647 1.00008 15.1971 1.00008 15.3903 1.03851C16.1837 1.19633 16.8037 1.81657 16.9615 2.60995C16.9999 2.80314 16.9999 3.03543 16.9999 3.50008C16.9999 3.96473 16.9999 4.19707 16.9615 4.39026C16.8037 5.18365 16.1837 5.8037 15.3903 5.96151C15.1971 5.99994 14.9647 6.00008 14.5001 6.00008Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
-        </svg>
-        <span>Daily Financial Journal</span>
-      </button>
+        <h2 class="section-heading" id="insightCatHeading">Expense Category</h2>
+        <div class="stacked-bar" id="stackedBar"></div>
+        <div class="legend-list" id="legendList"></div>
 
-      <div class="day-groups" id="historyList"></div>
-    </main>
+        <h2 class="section-heading" id="insightListHeading">Expense List</h2>
+        <div id="insightTxList"></div>
 
-    <!-- =====================================
-         PAGE 2 & 3: INSIGHTS (FRAME 2 & 3)
-         ===================================== -->
-    <section id="pageInsights" class="hidden">
-      <div class="sub-toggle">
-        <button type="button" class="pill-toggle active" id="insightExpenseBtn">Expense</button>
-        <button type="button" class="pill-toggle" id="insightIncomeBtn">Income</button>
-      </div>
-
-      <h2 class="section-heading" id="insightCatHeading">Expense Category</h2>
-      <div class="stacked-bar" id="stackedBar"></div>
-      <div class="legend-list" id="legendList"></div>
-
-      <h2 class="section-heading" id="insightListHeading">Expense List</h2>
-      <div id="insightTxList"></div>
-
-      <button type="button" class="expand-link" id="expandViewBtn">Expand View</button>
-      <button type="button" class="pdf-btn" id="exportPdfBtn">Monthly Report as PDF</button>
-    </section>
+        <button type="button" class="expand-link" id="expandViewBtn">Expand View</button>
+        <button type="button" class="pdf-btn" id="exportPdfBtn">Monthly Report as PDF</button>
+      </section>
+    </div>
   </div>
 
-  <!-- FLOATING ACTION BUTTON "+" DI KANAN BAWAH -->
-  <button type="button" class="fab-add" id="fabAddBtn" aria-label="Tambah Transaksi Baru" title="Tambah Transaksi Baru">
+  <!-- FLOATING "+" BUTTON -->
+  <button type="button" class="fab-add" id="fabAddBtn" aria-label="Add Transaction">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
       <path d="M12 5V19M5 12H19" stroke="#B5FF00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </button>
 
-  <!-- MODAL DUMMY TAMBAH TRANSAKSI BARU -->
+  <!-- MODAL ADD TRANSACTION -->
   <div id="addTxModal" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
-        <span class="modal-title">Add New Transaction</span>
+        <span class="modal-title">Add Transaction</span>
         <button type="button" class="modal-close" id="closeAddModal">&times;</button>
       </div>
       <form id="dummyTxForm">
@@ -580,8 +625,8 @@
           <div class="form-group">
             <label for="txType">Type</label>
             <select id="txType">
-              <option value="expense">Expense (-Rp)</option>
-              <option value="income">Income (+Rp)</option>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
             </select>
           </div>
           <div class="form-group">
@@ -591,7 +636,7 @@
         </div>
         <div class="form-group">
           <label for="txTitle">Description</label>
-          <input type="text" id="txTitle" placeholder="Contoh: Makan siang / Freelance" required />
+          <input type="text" id="txTitle" placeholder="Bayar WIFI Kamar Kosan" required />
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -599,12 +644,11 @@
             <select id="txBank">
               <option value="Bank BCA">Bank BCA</option>
               <option value="Bank BNI">Bank BNI</option>
-              <option value="Cash">Cash</option>
             </select>
           </div>
           <div class="form-group">
             <label for="txCategory">Category</label>
-            <input type="text" id="txCategory" placeholder="Konsumsi / Gaji Bulanan" required />
+            <input type="text" id="txCategory" placeholder="Konsumsi" required />
           </div>
         </div>
         <div class="form-row">
@@ -613,11 +657,11 @@
             <input type="date" id="txDate" value="2026-01-02" required />
           </div>
           <div class="form-group">
-            <label for="txTag">Quadrant / Tag (Opsional)</label>
+            <label for="txTag">Tag</label>
             <input type="text" id="txTag" placeholder="Employee" />
           </div>
         </div>
-        <button type="submit" class="pdf-btn" style="margin-top: 6px;">Save Transaction</button>
+        <button type="submit" class="pdf-btn" style="margin-top: 6px;">Save</button>
       </form>
     </div>
   </div>
@@ -630,10 +674,10 @@
         <button type="button" class="modal-close" id="closeJournalModal">&times;</button>
       </div>
       <div class="form-group">
-        <label for="journalText">Catatan &amp; Refleksi Keuangan Hari Ini</label>
-        <textarea id="journalText" rows="4" placeholder="Tulis evaluasi pengeluaran atau rencana cashflow hari ini..."></textarea>
+        <label for="journalText">Journal Note</label>
+        <textarea id="journalText" rows="4" placeholder="Write your daily financial note..."></textarea>
       </div>
-      <button type="button" class="pdf-btn" id="saveJournalBtn">Save Journal Note</button>
+      <button type="button" class="pdf-btn" id="saveJournalBtn">Save</button>
     </div>
   </div>
 
@@ -642,32 +686,26 @@
   <script>
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const PALETTE = ['#FE6767', '#1993C7', '#6A19C7', '#00E741', '#F59E0B', '#0FA0BF'];
+    const PALETTE = ['#FE6767', '#1993C7', '#6A19C7', '#00E741'];
 
     let currentYear = 2026;
-    let currentMonth = 0; // Jan 2026
-    let activeMainTab = 'history'; // 'history' | 'insights'
-    let insightMode = 'expense'; // 'expense' | 'income'
+    let currentMonth = 0;
+    let activeMainTab = 'history';
+    let insightMode = 'expense';
     let expandedInsightList = false;
 
-    // Data awal disesuaikan dengan Frame 1, Frame 2, dan Frame 3
     let transactions = [
-      // Frame 1 - Tue, 2 Jan
       { id: 1, date: '2026-01-02', bank: 'Bank BCA', category: 'Konsumsi', tag: '', title: 'Makan siang nasi Nan Kanduang', type: 'expense', amount: 100000 },
       { id: 2, date: '2026-01-02', bank: 'Bank BNI', category: 'Kebutuhan Kos', tag: '', title: 'Bayar WIFI Kamar Kosan', type: 'expense', amount: 150000 },
       { id: 3, date: '2026-01-02', bank: 'Bank BNI', category: 'Gaji Bulanan', tag: 'Employee', title: 'Gajian bulan Desember', type: 'income', amount: 10000000 },
       { id: 4, date: '2026-01-02', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Perbaiki laptop', type: 'expense', amount: 1000000 },
       { id: 5, date: '2026-01-02', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Beli tiket pesawat Padang-Batam', type: 'expense', amount: 2000000 },
-
-      // Frame 1 - Mon, 1 Jan
       { id: 6, date: '2026-01-01', bank: 'Bank BCA', category: 'Konsumsi', tag: '', title: 'Makan siang nasi Nan Kanduang', type: 'expense', amount: 100000 },
       { id: 7, date: '2026-01-01', bank: 'Bank BNI', category: 'Kebutuhan Kos', tag: '', title: 'Bayar WIFI Kamar Kosan', type: 'expense', amount: 150000 },
       { id: 8, date: '2026-01-01', bank: 'Bank BNI', category: 'Gaji Bulanan', tag: 'Employee', title: 'Gajian bulan Desember', type: 'income', amount: 5000000 },
       { id: 9, date: '2026-01-01', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Perbaiki laptop', type: 'expense', amount: 1000000 },
       { id: 10, date: '2026-01-01', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Beli tiket pesawat Padang-Batam', type: 'expense', amount: 1000000 },
-
-      // Tambahan data sesuai Frame 3 (Income Insights)
-      { id: 11, date: '2026-01-03', bank: 'Bank BCA', category: 'Freelance', tag: 'Self-Employed', title: 'Upwork Gigs', type: 'income', amount: 3000000 }
+      { id: 11, date: '2026-01-03', bank: 'Bank BCA', category: 'Freelance', tag: '', title: 'Upwork Gigs', type: 'income', amount: 3000000 }
     ];
 
     function formatRp(num, spaceAfterRp = false) {
@@ -686,7 +724,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2000);
     }
 
     function getMonthTransactions() {
@@ -709,7 +747,7 @@
 
       const container = document.getElementById('historyList');
       if (list.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color:#949494; font-size:13px; padding:32px 0;">Belum ada transaksi pada ${MONTHS[currentMonth]}, ${currentYear}.</div>`;
+        container.innerHTML = '';
         return;
       }
 
@@ -729,7 +767,7 @@
           return `
             <section>
               <div class="day-header">
-                <span>${formatDateLabel(date)}</span>
+                <span class="day-date-label">${formatDateLabel(date)}</span>
                 <div class="day-totals">
                   <span class="day-inc">${formatRp(dayInc, true)}</span>
                   <span class="day-exp">${formatRp(dayExp, true)}</span>
@@ -739,7 +777,7 @@
                 const sign = item.type === 'income' ? '+' : '-';
                 return `
                   <div class="tx-row">
-                    <div>
+                    <div class="tx-left">
                       <div class="tx-meta">
                         <span>${item.bank}</span>
                         <span class="dot"></span>
@@ -768,7 +806,6 @@
       const filtered = getMonthTransactions().filter((t) => t.type === insightMode);
       const total = filtered.reduce((s, t) => s + t.amount, 0);
 
-      // Agregasi per kategori
       const byCat = {};
       filtered.forEach((t) => {
         byCat[t.category] = (byCat[t.category] || 0) + t.amount;
@@ -780,13 +817,13 @@
 
       if (entries.length === 0 || total === 0) {
         barEl.innerHTML = '';
-        legendEl.innerHTML = `<div style="color:#949494; font-size:13px;">Belum ada data ${insightMode} di bulan ini.</div>`;
+        legendEl.innerHTML = '';
       } else {
         barEl.innerHTML = entries
           .map(([cat, amt], idx) => {
             const pct = (amt / total) * 100;
             const color = PALETTE[idx % PALETTE.length];
-            return `<div class="bar-seg" style="width:${pct}%; background:${color};" title="${cat}: ${Math.round(pct)}%"></div>`;
+            return `<div class="bar-seg" style="width:${pct}%; background:${color};"></div>`;
           })
           .join('');
 
@@ -811,7 +848,7 @@
       listEl.innerHTML = visibleItems
         .map((item) => `
           <div class="tx-row">
-            <div>
+            <div class="tx-left">
               <div class="tx-meta"><span>${item.bank}</span></div>
               <div class="tx-title">${item.title}</div>
             </div>
@@ -836,7 +873,6 @@
       else renderInsights();
     }
 
-    // Event Navigasi Bulan
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
       currentMonth--;
       if (currentMonth < 0) {
@@ -855,7 +891,6 @@
       renderAll();
     });
 
-    // Event Main Tabs
     document.getElementById('tabHistory').addEventListener('click', () => {
       activeMainTab = 'history';
       renderAll();
@@ -866,7 +901,6 @@
       renderAll();
     });
 
-    // Event Sub-Toggle Insights (Frame 2 <-> Frame 3)
     document.getElementById('insightExpenseBtn').addEventListener('click', () => {
       insightMode = 'expense';
       expandedInsightList = false;
@@ -885,11 +919,10 @@
     });
 
     document.getElementById('exportPdfBtn').addEventListener('click', () => {
-      showToast(`Generating ${MONTHS[currentMonth]} ${currentYear} PDF Report...`);
-      setTimeout(() => window.print(), 400);
+      showToast('Monthly Report as PDF');
+      setTimeout(() => window.print(), 300);
     });
 
-    // Event Floating "+" Button (Dummy Add Transaction)
     const addModal = document.getElementById('addTxModal');
     document.getElementById('fabAddBtn').addEventListener('click', () => {
       document.getElementById('txDate').value = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-02`;
@@ -934,10 +967,9 @@
       e.target.reset();
       addModal.classList.add('hidden');
       renderAll();
-      showToast('Dummy transaction added!');
+      showToast('Saved');
     });
 
-    // Event Daily Financial Journal
     const journalModal = document.getElementById('journalModal');
     document.getElementById('openJournalBtn').addEventListener('click', () => {
       journalModal.classList.remove('hidden');
@@ -953,7 +985,7 @@
 
     document.getElementById('saveJournalBtn').addEventListener('click', () => {
       journalModal.classList.add('hidden');
-      showToast('Daily Financial Journal saved!');
+      showToast('Daily Financial Journal saved');
     });
 
     renderAll();
