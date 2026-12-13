@@ -96,7 +96,7 @@
       flex-shrink: 0;
       background-color: var(--bg-white);
       padding-top: max(20px, env(safe-area-inset-top));
-      z-index: 10;
+      z-10: 10;
     }
 
     .month-header {
@@ -125,7 +125,8 @@
     }
 
     .month-pill {
-      width: 156.5px;
+      min-width: 156.5px;
+      padding: 0 18px;
       height: 30px;
       background-color: var(--navy-dark);
       border-radius: 15px;
@@ -136,6 +137,7 @@
       font-size: 17.79px;
       font-weight: 500;
       letter-spacing: 0.01em;
+      white-space: nowrap;
     }
 
     /* Main Tab Navigation (Budget, History, Insights) */
@@ -158,7 +160,7 @@
       cursor: pointer;
     }
 
-    /* Tab Budget tetap ada tetapi tidak bisa diklik (on going) */
+    /* Tab Budget tetap ada namun dikunci (on going) */
     .tab-item.disabled {
       pointer-events: none;
       cursor: default;
@@ -289,6 +291,37 @@
       padding: 18px 24px max(36px, env(safe-area-inset-bottom)) 24px;
     }
 
+    .empty-state-box {
+      padding: 48px 16px;
+      text-align: center;
+      color: var(--gray-meta);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .empty-state-box strong {
+      display: block;
+      color: var(--navy-dark);
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .reset-data-wrap {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .reset-data-btn {
+      background: transparent;
+      border: none;
+      color: var(--gray-meta);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
     /* History Day Groups */
     .day-group {
       margin-bottom: 28px;
@@ -401,7 +434,6 @@
       display: flex;
     }
 
-    /* Sub-Tab Pills (Balance | Cash Out | Cash In) */
     .subpills-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -430,7 +462,6 @@
       color: var(--ice-blue);
     }
 
-    /* Insight Balance Rows */
     .balance-item {
       margin-bottom: 22px;
     }
@@ -494,7 +525,6 @@
       pointer-events: none;
     }
 
-    /* Insight Expense & Income Section */
     .insight-section-heading {
       color: var(--navy-dark);
       font-size: 15px;
@@ -560,7 +590,6 @@
       display: inline-block;
     }
 
-    /* Budget Placeholder View (On Going) */
     .budget-ongoing-view {
       display: none;
       padding: 40px 0;
@@ -970,19 +999,19 @@
             <div class="cash-io-grid">
               <div class="io-block">
                 <span class="io-label">Cash In</span>
-                <span class="io-value" id="totalCashIn">Rp 10.000.000</span>
+                <span class="io-value" id="totalCashIn">Rp 0</span>
               </div>
               <div class="io-divider"></div>
               <div class="io-block">
                 <span class="io-label">Cash Out</span>
-                <span class="io-value" id="totalCashOut">Rp 5.000.000</span>
+                <span class="io-value" id="totalCashOut">Rp 0</span>
               </div>
             </div>
 
             <div class="net-row">
               <div class="net-info">
                 <span class="net-label">Net Cashflow</span>
-                <span class="net-amount surplus" id="netCashflow">Rp 5.000.000</span>
+                <span class="net-amount surplus" id="netCashflow">Rp 0</span>
               </div>
 
               <button class="add-tx-btn" id="openRecordBtn" aria-label="Record Activity">
@@ -1038,7 +1067,7 @@
           <label class="field-label">Amount</label>
           <div class="amount-box">
             <span class="amount-prefix">Rp</span>
-            <input type="text" inputmode="numeric" class="amount-input" id="recAmountInput" value="15.000.000" />
+            <input type="text" inputmode="numeric" class="amount-input" id="recAmountInput" placeholder="0" />
           </div>
         </div>
 
@@ -1086,7 +1115,7 @@
             <div class="field-block">
               <label class="field-label">Category</label>
               <div class="underline-trigger" id="triggerCategoryOut">
-                <span id="valCategoryOut">Kebutuhan Kos</span>
+                <span id="valCategoryOut">Konsumsi</span>
               </div>
             </div>
           </div>
@@ -1094,7 +1123,7 @@
           <div class="field-block">
             <label class="field-label">Sub Category</label>
             <div class="underline-trigger" id="triggerSubCategory">
-              <span id="valSubCategory">Cleaning and Chemical</span>
+              <span id="valSubCategory">Makan & Minum</span>
             </div>
             <div class="inline-dropdown" id="subCatDropdown"></div>
           </div>
@@ -1120,7 +1149,7 @@
 
         <div class="field-block">
           <label class="field-label">Remarks</label>
-          <input type="text" class="underline-input" id="recRemarksInput" value="Project Invoice 12405" placeholder="Tulis keterangan..." />
+          <input type="text" class="underline-input" id="recRemarksInput" placeholder="Tulis keterangan transaksi..." />
         </div>
 
         <button class="submit-record-btn" id="submitRecordBtn">Submit</button>
@@ -1159,6 +1188,8 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'cashflow_tracker_clean_v1';
+
     // Proteksi Anti-Zoom (Pinch & Double-Tap) agar terasa seperti Native App
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('touchmove', e => {
@@ -1177,13 +1208,12 @@
       account: ['BCA', 'GoPay (9277)', 'BNI', 'Mandiri', 'GoPay (3477)', 'Bank Jago', 'Danamon', 'BCA Digital'],
       streamCategory: ['Gaji Bulanan', 'Upwork', 'Fiverr', 'Dividen', 'Captgraphic', 'Freelance'],
       quadrant: ['Employee', 'Self Employee', 'Business', 'Investment'],
-      category: ['Konsumsi', 'Transportasi', 'Entertainment', 'Kebutuhan Kosan', 'Kebutuhan Kos', 'Self Care', 'Miscellaneous'],
+      category: ['Konsumsi', 'Transportasi', 'Entertainment', 'Kebutuhan Kosan', 'Self Care', 'Miscellaneous'],
       subCategory: {
         'Konsumsi': ['Makan & Minum', 'Jajan', 'Miscellaneous'],
         'Transportasi': ['Bensin & Parkir', 'Ojek Online', 'Miscellaneous'],
         'Entertainment': ['Hiburan & Nonton', 'Miscellaneous'],
         'Kebutuhan Kosan': ['Bayar WIFI Kamar Kosan', 'Cleaning and Chemical', 'Miscellaneous'],
-        'Kebutuhan Kos': ['Cleaning and Chemical', 'Bayar WIFI Kamar Kosan', 'Miscellaneous'],
         'Self Care': ['Perawatan Diri', 'Miscellaneous'],
         'Miscellaneous': ['Lain-lain']
       }
@@ -1196,106 +1226,78 @@
       'Investment': '( I ) Investment'
     };
 
-    // Data Terintegrasi per Bulan (History, Insights Balance, Cash Out, Cash In)
-    const datasets = [
-      {
-        label: 'Dec, 2026', // Surplus Cashflow
-        budgets: {
-          'Konsumsi': 1500000,
-          'Transportasi': 700000,
-          'Entertainment': 1000000,
-          'Kebutuhan Kosan': 700000,
-          'Self Care': 500000
-        },
-        days: [
-          {
-            date: 'Sun, 13 Dec',
-            transactions: [
-              { bank: 'Bank BCA', category: 'Personal', title: 'Makan Kintan Shaburi', type: 'out', amount: 1000000 },
-              { bank: 'Bank BNI', category: 'Kebutuhan Kos', title: 'Bulanan Kosan', type: 'out', amount: 1000000 },
-              { bank: 'Bank BNI', category: 'Miscellaneous', title: 'Uang SPD Korea', type: 'in', amount: 3000000 },
-              { bank: 'Bank BNI', category: 'Personal', title: 'Beli Sepatu Adidas', type: 'out', amount: 2000000 }
-            ]
-          },
-          {
-            date: 'Sat, 12 Dec',
-            transactions: [
-              { bank: 'Bank BCA', category: 'Miscellaneous', title: 'Traktiran Teman Kantor', type: 'out', amount: 500000 },
-              { bank: 'Bank BNI', category: 'Kebutuhan Kos', title: 'Bayar WIFI Kamar Kosan', type: 'out', amount: 200000 },
-              { bank: 'Bank BNI', category: 'Gaji Bulanan', title: 'Gajian bulan Desember', type: 'in', amount: 7000000 },
-              { bank: 'Bank BNI', category: 'Miscellaneous', title: 'Perbaiki laptop', type: 'out', amount: 200000 },
-              { bank: 'Bank BNI', category: 'Personal', title: 'Jajan Dimsum PJS', type: 'out', amount: 100000 }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Jan, 2026', // Dataset selaras dengan SS Insight (Balance / Expense / Income)
-        budgets: {
-          'Konsumsi': 1500000,
-          'Transportasi': 700000,
-          'Entertainment': 1000000,
-          'Kebutuhan Kosan': 680000,
-          'Self Care': 500000
-        },
-        days: [
-          {
-            date: 'Sun, 13 Dec',
-            transactions: [
-              { bank: 'Bank BNI', category: 'Konsumsi', title: 'Bayar WIFI Kamar Kosan', type: 'out', amount: 150000 },
-              { bank: 'Bank BNI', category: 'Konsumsi', title: 'Bayar WIFI Kamar Kosan', type: 'out', amount: 150000 },
-              { bank: 'Bank BNI', category: 'Konsumsi', title: 'Bayar WIFI Kamar Kosan', type: 'out', amount: 150000 },
-              { bank: 'Bank BNI', category: 'Gaji Bulanan', title: 'Gaji November', type: 'in', amount: 10000000 },
-              { bank: 'Bank BCA', category: 'Freelance', title: 'Upwork Gigs', type: 'in', amount: 3000000 }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Nov, 2026', // Negative Cashflow
-        budgets: {
-          'Konsumsi': 1500000,
-          'Transportasi': 700000,
-          'Entertainment': 1000000,
-          'Kebutuhan Kosan': 700000,
-          'Self Care': 500000
-        },
-        days: [
-          {
-            date: 'Sun, 13 Dec',
-            transactions: [
-              { bank: 'Bank BCA', category: 'Personal', title: 'Makan Kintan Shaburi', type: 'out', amount: 1000000 },
-              { bank: 'Bank BNI', category: 'Kebutuhan Kos', title: 'Bulanan Kosan', type: 'out', amount: 1500000 },
-              { bank: 'Bank BNI', category: 'Miscellaneous', title: 'Uang SPD Korea', type: 'in', amount: 3000000 },
-              { bank: 'Bank BNI', category: 'Personal', title: 'Beli Sepatu Adidas', type: 'out', amount: 2500000 }
-            ]
-          },
-          {
-            date: 'Sat, 12 Dec',
-            transactions: [
-              { bank: 'Bank BCA', category: 'Miscellaneous', title: 'Traktiran Teman Kantor', type: 'out', amount: 1000000 },
-              { bank: 'Bank BNI', category: 'Kebutuhan Kos', title: 'Beli Chemical Cleaning', type: 'out', amount: 1000000 },
-              { bank: 'Bank BNI', category: 'Miscellaneous', title: 'Uang SPD Jakarta', type: 'in', amount: 2000000 },
-              { bank: 'Bank BNI', category: 'Miscellaneous', title: 'Perbaiki laptop', type: 'out', amount: 2000000 },
-              { bank: 'Bank BNI', category: 'Personal', title: 'Jajan Dimsum PJS', type: 'out', amount: 1000000 }
-            ]
-          }
-        ]
-      }
-    ];
+    const defaultBudgets = {
+      'Konsumsi': 1500000,
+      'Transportasi': 700000,
+      'Entertainment': 1000000,
+      'Kebutuhan Kosan': 700000,
+      'Self Care': 500000
+    };
 
-    let currentIndex = 0;
+    // State Data Bersih (Kosong / 0) untuk Input Baru
+    function createEmptyState() {
+      return {
+        months: {} // key format: "YYYY-M" (contoh: "2026-11" untuk Dec 2026, "2027-0" untuk Jan 2027)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.months) {
+            return parsed;
+          }
+        }
+      } catch (err) {}
+      return createEmptyState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    let appState = loadState();
+
+    // Tanggal Aktif yang Dilihat di Dashboard & Diinput di Record Activity
+    const now = new Date();
+    let viewYear = now.getFullYear();
+    let viewMonth = now.getMonth(); // 0 - 11
+
     let activeMainTab = 'history'; // 'budget' | 'history' | 'insights'
     let activeInsightSubTab = 'balance'; // 'balance' | 'out' | 'in'
     let expandIncomeList = false;
 
     let activeRecTab = 'in';
-    let selectedDateObj = new Date(2026, 11, 13);
-    let calViewYear = 2026;
-    let calViewMonth = 11;
+    let selectedDateObj = new Date(viewYear, viewMonth, now.getDate());
+    let calViewYear = viewYear;
+    let calViewMonth = viewMonth;
     let activeDropupTarget = null;
 
     const paletteColors = ['#FE6767', '#1993C7', '#6A19C7', '#00E741', '#0FA0BF', '#14B4F9'];
+
+    function getMonthKey(year, month) {
+      return `${year}-${month}`;
+    }
+
+    function ensureMonthData(year, month) {
+      const key = getMonthKey(year, month);
+      if (!appState.months[key]) {
+        appState.months[key] = {
+          year,
+          month,
+          budgets: { ...defaultBudgets },
+          transactions: []
+        };
+      }
+      return appState.months[key];
+    }
+
+    function formatMonthPill(year, month) {
+      const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${shortMonths[month]}, ${year}`;
+    }
 
     function formatRupiah(num) {
       return 'Rp ' + Math.abs(num).toLocaleString('id-ID');
@@ -1311,10 +1313,20 @@
       return `${days[dateObj.getDay()]}, ${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
     }
 
-    function formatShortDate(dateObj) {
+    function formatShortDateFromISO(isoDate) {
+      // isoDate format: "YYYY-MM-DD"
+      const parts = isoDate.split('-').map(Number);
+      const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
       const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return `${days[dateObj.getDay()]}, ${dateObj.getDate()} ${months[dateObj.getMonth()]}`;
+      return `${days[dObj.getDay()]}, ${dObj.getDate()} ${months[dObj.getMonth()]}`;
+    }
+
+    function toISODate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
     function formatBankLabel(acc) {
@@ -1322,80 +1334,111 @@
       return acc;
     }
 
-    // Agregasi Data Bulan Aktif untuk History & Insights
-    function getAggregatedMonthData() {
-      const currentData = datasets[currentIndex];
+    function getMonthSummary() {
+      const monthObj = ensureMonthData(viewYear, viewMonth);
+      const txs = monthObj.transactions || [];
+
       let totalIn = 0;
       let totalOut = 0;
       const outByCat = {};
       const inByCat = {};
       const allOutTx = [];
       const allInTx = [];
+      const groupedByDate = {};
 
-      currentData.days.forEach(day => {
-        day.transactions.forEach(tx => {
-          if (tx.type === 'in') {
-            totalIn += tx.amount;
-            inByCat[tx.category] = (inByCat[tx.category] || 0) + tx.amount;
-            allInTx.push(tx);
-          } else if (tx.type === 'out') {
-            totalOut += tx.amount;
-            outByCat[tx.category] = (outByCat[tx.category] || 0) + tx.amount;
-            allOutTx.push(tx);
-          }
-        });
+      txs.forEach(tx => {
+        if (!groupedByDate[tx.isoDate]) {
+          groupedByDate[tx.isoDate] = [];
+        }
+        groupedByDate[tx.isoDate].push(tx);
+
+        if (tx.type === 'in') {
+          totalIn += tx.amount;
+          inByCat[tx.category] = (inByCat[tx.category] || 0) + tx.amount;
+          allInTx.push(tx);
+        } else if (tx.type === 'out') {
+          totalOut += tx.amount;
+          outByCat[tx.category] = (outByCat[tx.category] || 0) + tx.amount;
+          allOutTx.push(tx);
+        }
       });
 
-      return { currentData, totalIn, totalOut, outByCat, inByCat, allOutTx, allInTx };
+      // Urutkan tanggal dari terbaru ke terlama di bulan tersebut
+      const sortedDates = Object.keys(groupedByDate).sort((a, b) => b.localeCompare(a));
+      const days = sortedDates.map(isoDate => ({
+        isoDate,
+        label: formatShortDateFromISO(isoDate),
+        transactions: groupedByDate[isoDate]
+      }));
+
+      return { monthObj, days, totalIn, totalOut, outByCat, inByCat, allOutTx, allInTx };
     }
 
     function renderHistory() {
-      const { currentData, totalIn, totalOut } = getAggregatedMonthData();
+      const { days, totalIn, totalOut } = getMonthSummary();
       const historyContainer = document.getElementById('historyContainer');
-      historyContainer.innerHTML = '';
 
-      currentData.days.forEach(day => {
-        let dayIn = 0;
-        let dayOut = 0;
-
-        day.transactions.forEach(tx => {
-          if (tx.type === 'in') dayIn += tx.amount;
-          else if (tx.type === 'out') dayOut += tx.amount;
-        });
-
-        const dayGroup = document.createElement('section');
-        dayGroup.className = 'day-group';
-
-        const txItemsHTML = day.transactions.map(tx => {
-          const sign = tx.type === 'in' ? '+' : (tx.type === 'out' ? '-' : '');
-          return `
-            <div class="tx-item">
-              <div class="tx-left">
-                <div class="tx-meta">
-                  <span>${tx.bank}</span>
-                  <span class="meta-dot"></span>
-                  <span>${tx.category}</span>
-                </div>
-                <div class="tx-title">${tx.title}</div>
-              </div>
-              <div class="tx-amount ${tx.type}">${sign}${formatRupiah(tx.amount)}</div>
-            </div>
-          `;
-        }).join('');
-
-        dayGroup.innerHTML = `
-          <div class="day-header">
-            <div class="date-pill">${day.date}</div>
-            <div class="day-totals">
-              <span class="day-in">${formatRupiah(dayIn)}</span>
-              <span class="day-out">${formatRupiah(dayOut)}</span>
-            </div>
+      if (days.length === 0) {
+        historyContainer.innerHTML = `
+          <div class="empty-state-box">
+            <strong>Belum ada transaksi di ${formatMonthPill(viewYear, viewMonth)}</strong>
+            Tekan ikon (+) pada kartu cashflow di atas untuk mencatat Cash In, Cash Out, atau Transfer.
           </div>
-          <div class="tx-list">${txItemsHTML}</div>
+        `;
+      } else {
+        historyContainer.innerHTML = days.map(day => {
+          let dayIn = 0;
+          let dayOut = 0;
+
+          day.transactions.forEach(tx => {
+            if (tx.type === 'in') dayIn += tx.amount;
+            else if (tx.type === 'out') dayOut += tx.amount;
+          });
+
+          const txItemsHTML = day.transactions.map(tx => {
+            const sign = tx.type === 'in' ? '+' : (tx.type === 'out' ? '-' : '');
+            return `
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-meta">
+                    <span>${tx.bank}</span>
+                    <span class="meta-dot"></span>
+                    <span>${tx.category}</span>
+                  </div>
+                  <div class="tx-title">${tx.title}</div>
+                </div>
+                <div class="tx-amount ${tx.type}">${sign}${formatRupiah(tx.amount)}</div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <section class="day-group">
+              <div class="day-header">
+                <div class="date-pill">${day.label}</div>
+                <div class="day-totals">
+                  <span class="day-in">${formatRupiah(dayIn)}</span>
+                  <span class="day-out">${formatRupiah(dayOut)}</span>
+                </div>
+              </div>
+              <div class="tx-list">${txItemsHTML}</div>
+            </section>
+          `;
+        }).join('') + `
+          <div class="reset-data-wrap">
+            <button type="button" class="reset-data-btn" id="resetAllBtn">Kosongkan Semua Data</button>
+          </div>
         `;
 
-        historyContainer.appendChild(dayGroup);
-      });
+        const resetBtn = document.getElementById('resetAllBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            appState = createEmptyState();
+            saveState();
+            renderApp();
+          });
+        }
+      }
 
       const net = totalIn - totalOut;
       document.getElementById('totalCashIn').textContent = formatRupiah(totalIn);
@@ -1412,13 +1455,13 @@
     }
 
     function renderInsights() {
-      const { currentData, totalIn, totalOut, outByCat, inByCat, allOutTx, allInTx } = getAggregatedMonthData();
+      const { monthObj, totalIn, totalOut, outByCat, inByCat, allOutTx, allInTx } = getMonthSummary();
       const container = document.getElementById('insightSubContent');
 
       // 1. SUB-TAB BALANCE
       if (activeInsightSubTab === 'balance') {
-        const budgets = currentData.budgets || {};
-        const html = Object.entries(budgets).map(([catName, budgetLimit]) => {
+        const budgets = monthObj.budgets || defaultBudgets;
+        container.innerHTML = Object.entries(budgets).map(([catName, budgetLimit]) => {
           const spent = outByCat[catName] || 0;
           const pct = budgetLimit > 0 ? Math.round((spent / budgetLimit) * 100) : 0;
           const diff = budgetLimit - spent;
@@ -1459,12 +1502,10 @@
             </div>
           `;
         }).join('');
-
-        container.innerHTML = html;
         return;
       }
 
-      // 2. SUB-TAB CASH OUT (Expense Category)
+      // 2. SUB-TAB CASH OUT
       if (activeInsightSubTab === 'out') {
         const entries = Object.entries(outByCat).sort((a, b) => b[1] - a[1]);
 
@@ -1473,7 +1514,7 @@
             <div class="insight-section-heading">Expense Category</div>
             <div class="stacked-bar"></div>
             <div class="insight-section-heading">Cash Out List</div>
-            <p style="font-size:13px; color:var(--gray-meta);">Belum ada data Cash Out.</p>
+            <div class="empty-state-box">Belum ada transaksi Cash Out pada ${formatMonthPill(viewYear, viewMonth)}.</div>
           `;
           return;
         }
@@ -1519,7 +1560,7 @@
         return;
       }
 
-      // 3. SUB-TAB CASH IN (Income Category)
+      // 3. SUB-TAB CASH IN
       if (activeInsightSubTab === 'in') {
         const entries = Object.entries(inByCat).sort((a, b) => b[1] - a[1]);
 
@@ -1528,7 +1569,7 @@
             <div class="insight-section-heading">Income Category</div>
             <div class="stacked-bar"></div>
             <div class="insight-section-heading">Cash In List</div>
-            <p style="font-size:13px; color:var(--gray-meta);">Belum ada data Cash In.</p>
+            <div class="empty-state-box">Belum ada transaksi Cash In pada ${formatMonthPill(viewYear, viewMonth)}.</div>
           `;
           return;
         }
@@ -1571,11 +1612,13 @@
           <div class="legend-list">${legendHTML}</div>
           <div class="insight-section-heading">Cash In List</div>
           <div class="tx-list">${listHTML}</div>
-          <div style="text-align:center;">
-            <button type="button" class="expand-view-btn" id="toggleExpandIncomeBtn">
-              ${expandIncomeList ? 'Collapse View' : 'Expand View'}
-            </button>
-          </div>
+          ${allInTx.length > 2 ? `
+            <div style="text-align:center;">
+              <button type="button" class="expand-view-btn" id="toggleExpandIncomeBtn">
+                ${expandIncomeList ? 'Collapse View' : 'Expand View'}
+              </button>
+            </div>
+          ` : ''}
         `;
 
         const expandBtn = document.getElementById('toggleExpandIncomeBtn');
@@ -1589,19 +1632,27 @@
     }
 
     function renderApp() {
-      document.getElementById('monthLabel').textContent = datasets[currentIndex].label;
+      document.getElementById('monthLabel').textContent = formatMonthPill(viewYear, viewMonth);
       renderHistory();
       renderInsights();
     }
 
-    // Navigasi Bulan Dashboard
+    // Navigasi Bulan & Tahun (Berfungsi penuh lintas bulan & tahun termasuk 2027+)
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
-      currentIndex = (currentIndex + 1) % datasets.length;
+      viewMonth--;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear--;
+      }
       renderApp();
     });
 
     document.getElementById('nextMonthBtn').addEventListener('click', () => {
-      currentIndex = (currentIndex - 1 + datasets.length) % datasets.length;
+      viewMonth++;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear++;
+      }
       renderApp();
     });
 
@@ -1629,7 +1680,7 @@
     tabHistory.addEventListener('click', () => setMainTab('history'));
     tabInsights.addEventListener('click', () => setMainTab('insights'));
 
-    // Sub-Tab Pills di dalam Insights (Balance | Cash Out | Cash In)
+    // Sub-Tab Pills di dalam Insights
     document.querySelectorAll('.subpill-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         activeInsightSubTab = btn.dataset.instab;
@@ -1642,8 +1693,16 @@
     // ==================== RECORD ACTIVITY NAVIGATION ====================
     const dashboardView = document.getElementById('dashboardView');
     const recordView = document.getElementById('recordView');
+    const recAmountInput = document.getElementById('recAmountInput');
+    const recRemarksInput = document.getElementById('recRemarksInput');
 
     document.getElementById('openRecordBtn').addEventListener('click', () => {
+      // Sinkronkan tanggal default ke bulan/tahun yang sedang dibuka di dashboard
+      const maxDayInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const safeDay = Math.min(selectedDateObj.getDate() || now.getDate(), maxDayInMonth);
+      selectedDateObj = new Date(viewYear, viewMonth, safeDay);
+      document.getElementById('valDate').textContent = formatFullDate(selectedDateObj);
+
       dashboardView.classList.add('hidden');
       recordView.classList.add('active');
       switchRecordTab('in');
@@ -1654,7 +1713,6 @@
       dashboardView.classList.remove('hidden');
     });
 
-    const recAmountInput = document.getElementById('recAmountInput');
     recAmountInput.addEventListener('input', (e) => {
       const raw = e.target.value.replace(/\D/g, '');
       e.target.value = raw ? parseInt(raw, 10).toLocaleString('id-ID') : '';
@@ -1664,32 +1722,18 @@
     const fieldsCashIn = document.getElementById('fieldsCashIn');
     const fieldsCashOut = document.getElementById('fieldsCashOut');
     const fieldsTransfer = document.getElementById('fieldsTransfer');
-    const recRemarksInput = document.getElementById('recRemarksInput');
 
     function switchRecordTab(tab) {
       activeRecTab = tab;
       recTabBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.rectab === tab));
       document.getElementById('subCatDropdown').classList.remove('open');
 
-      if (tab === 'in') {
-        fieldsCashIn.style.display = 'block';
-        fieldsCashOut.style.display = 'none';
-        fieldsTransfer.style.display = 'none';
-        recAmountInput.value = '15.000.000';
-        recRemarksInput.value = 'Project Invoice 12405';
-      } else if (tab === 'out') {
-        fieldsCashIn.style.display = 'none';
-        fieldsCashOut.style.display = 'block';
-        fieldsTransfer.style.display = 'none';
-        recAmountInput.value = '5.000.000';
-        recRemarksInput.value = 'Beli Rinso 60 gram';
-      } else {
-        fieldsCashIn.style.display = 'none';
-        fieldsCashOut.style.display = 'none';
-        fieldsTransfer.style.display = 'block';
-        recAmountInput.value = '1.000.000';
-        recRemarksInput.value = 'Transfer uang jajan';
-      }
+      fieldsCashIn.style.display = tab === 'in' ? 'block' : 'none';
+      fieldsCashOut.style.display = tab === 'out' ? 'block' : 'none';
+      fieldsTransfer.style.display = tab === 'transfer' ? 'block' : 'none';
+
+      recAmountInput.value = '';
+      recRemarksInput.value = '';
     }
 
     recTabBtns.forEach(btn => {
@@ -1845,6 +1889,7 @@
       openOptionDropup('To Account', 'account', el.textContent, true, val => el.textContent = val);
     });
 
+    // Calendar Drop-Up Berfungsi Penuh (Bulan & Tahun Dinamis)
     function renderCalendar() {
       const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       dropupGridBody.style.display = 'none';
@@ -1852,13 +1897,13 @@
 
       dropupHeader.innerHTML = `
         <div class="cal-header-nav">
-          <button class="cal-nav-arrow" id="calPrevBtn">
+          <button type="button" class="cal-nav-arrow" id="calPrevBtn" aria-label="Prev Month">
             <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
               <path d="M7 13L1 7L7 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
           <span>${months[calViewMonth]} ${calViewYear}</span>
-          <button class="cal-nav-arrow" id="calNextBtn">
+          <button type="button" class="cal-nav-arrow" id="calNextBtn" aria-label="Next Month">
             <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
               <path d="M1 1L7 7L1 13" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -1866,15 +1911,23 @@
         </div>
       `;
 
-      document.getElementById('calPrevBtn').addEventListener('click', () => {
+      document.getElementById('calPrevBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
         calViewMonth--;
-        if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+        if (calViewMonth < 0) {
+          calViewMonth = 11;
+          calViewYear--;
+        }
         renderCalendar();
       });
 
-      document.getElementById('calNextBtn').addEventListener('click', () => {
+      document.getElementById('calNextBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
         calViewMonth++;
-        if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+        if (calViewMonth > 11) {
+          calViewMonth = 0;
+          calViewYear++;
+        }
         renderCalendar();
       });
 
@@ -1918,38 +1971,68 @@
       renderCalendar();
     });
 
-    // Submit Record Activity
+    // Submit Record Activity ke Bulan & Tahun Tanggal yang Dipilih
     document.getElementById('submitRecordBtn').addEventListener('click', () => {
       const rawAmount = recAmountInput.value.replace(/\D/g, '');
       const amount = parseInt(rawAmount, 10);
-      if (!amount || amount <= 0) return;
+      if (!amount || amount <= 0) {
+        recAmountInput.focus();
+        return;
+      }
 
-      const remarks = recRemarksInput.value.trim() || 'Transaksi Baru';
-      const shortDate = formatShortDate(selectedDateObj);
+      const txYear = selectedDateObj.getFullYear();
+      const txMonth = selectedDateObj.getMonth();
+      const isoDate = toISODate(selectedDateObj);
+      const remarks = recRemarksInput.value.trim() || (
+        activeRecTab === 'in' ? document.getElementById('valStreamCat').textContent :
+        activeRecTab === 'out' ? valSubCategory.textContent :
+        'Transfer Antar Akun'
+      );
 
       let newTx = null;
 
       if (activeRecTab === 'in') {
         const acc = document.getElementById('valAccountIn').textContent;
         const streamCat = document.getElementById('valStreamCat').textContent;
-        newTx = { bank: formatBankLabel(acc), category: streamCat, title: remarks, type: 'in', amount };
+        newTx = {
+          isoDate,
+          bank: formatBankLabel(acc),
+          category: streamCat,
+          title: remarks,
+          type: 'in',
+          amount
+        };
       } else if (activeRecTab === 'out') {
         const acc = document.getElementById('valAccountOut').textContent;
         const cat = document.getElementById('valCategoryOut').textContent;
-        newTx = { bank: formatBankLabel(acc), category: cat, title: remarks, type: 'out', amount };
+        newTx = {
+          isoDate,
+          bank: formatBankLabel(acc),
+          category: cat,
+          title: remarks,
+          type: 'out',
+          amount
+        };
       } else if (activeRecTab === 'transfer') {
         const fromAcc = document.getElementById('valFromAccount').textContent;
         const toAcc = document.getElementById('valToAccount').textContent;
-        newTx = { bank: `${fromAcc} → ${toAcc}`, category: 'Transfer', title: remarks, type: 'transfer', amount };
+        newTx = {
+          isoDate,
+          bank: `${fromAcc} → ${toAcc}`,
+          category: 'Transfer',
+          title: remarks,
+          type: 'transfer',
+          amount
+        };
       }
 
-      const currentDays = datasets[currentIndex].days;
-      let targetDay = currentDays.find(d => d.date === shortDate);
-      if (!targetDay) {
-        targetDay = { date: shortDate, transactions: [] };
-        currentDays.unshift(targetDay);
-      }
-      targetDay.transactions.unshift(newTx);
+      const targetMonthObj = ensureMonthData(txYear, txMonth);
+      targetMonthObj.transactions.unshift(newTx);
+      saveState();
+
+      // Arahkan dashboard ke bulan & tahun transaksi yang baru diinput
+      viewYear = txYear;
+      viewMonth = txMonth;
 
       recordView.classList.remove('active');
       dashboardView.classList.remove('hidden');
@@ -1957,6 +2040,7 @@
     });
 
     // Render Awal
+    document.getElementById('valDate').textContent = formatFullDate(selectedDateObj);
     renderApp();
   </script>
 </body>
