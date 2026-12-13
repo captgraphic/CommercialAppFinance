@@ -1,994 +1,713 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>FFinance — History &amp; Insights</title>
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap" rel="stylesheet" />
+  <title>CaptFinance — Net Worth &amp; Stock Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: "#032B43",
+            tealMain: "#0D738A",
+            limeAccent: "#A3E635",
+            surface: "#F4F7FA",
+            card: "#FFFFFF",
+            ink: "#0F172A",
+            muted: "#64748B",
+            pos: "#10B981",
+            neg: "#EF4444"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --navy: #01344F;
-      --teal: #0FA0BF;
-      --lime: #B5FF00;
-      --ice: #C3F0FD;
-      --muted: #949494;
-      --line: #DDDDDD;
-      --dot: #D9D9D9;
-      --red: #FF0000;
-      --green: #05CA1C;
-      --grad-brand: linear-gradient(210deg, #0FA0BF 0%, #01344F 100%);
-    }
-
-    * {
-      box-sizing: border-box;
+    html, body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F7FA;
+      color: #0F172A;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
     }
-
-    *::-webkit-scrollbar {
-      display: none;
-      width: 0;
-      height: 0;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
-      background: #FFFFFF;
-      font-family: 'Clash Display', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--navy);
-      -webkit-text-size-adjust: 100%;
-    }
-
-    .screen-wrap {
-      width: 100%;
-      min-height: 100dvh;
-      background: #FFFFFF;
-      position: relative;
-      padding: clamp(28px, 6vh, 48px) clamp(18px, 5.9vw, 23px) 96px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .content-inner {
-      width: 100%;
-      max-width: 390px;
-      margin: 0 auto;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* === MONTH NAVIGATION === */
-    .month-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 clamp(14px, 8.7vw, 34px);
-      margin-bottom: clamp(22px, 4.2vh, 34px);
-    }
-
-    .month-arrow {
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .month-arrow:active {
-      transform: scale(0.88);
-    }
-
-    .month-pill {
-      min-width: 146px;
-      width: clamp(146px, 40.1vw, 156.52px);
-      height: 29.64px;
-      background: var(--navy);
-      border-radius: 14.82px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--lime);
-      font-size: 17.79px;
-      font-weight: 500;
-      line-height: 1;
-      white-space: nowrap;
-      padding: 0 14px;
-    }
-
-    /* === MAIN TABS: HISTORY & INSIGHTS === */
-    .main-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(16px, 6.1vw, 24px);
-      padding: 0 clamp(6px, 2.8vw, 11px);
-      margin-bottom: 24px;
-    }
-
-    .tab-btn {
-      background: none;
-      border: none;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 500;
-      line-height: 1.2;
-      color: var(--navy);
-      padding-bottom: 13px;
-      cursor: pointer;
-      position: relative;
-      white-space: nowrap;
-      text-align: center;
-    }
-
-    .tab-btn.active::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 4px;
-      background: var(--grad-brand);
-    }
-
-    /* === PAGE 1: HISTORY === */
-    .summary-box {
-      width: 100%;
-      height: 58px;
-      background: var(--grad-brand);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 11px;
-      padding: 0 8px;
-    }
-
-    .summary-col {
-      flex: 1;
-      min-width: 0;
-      text-align: center;
-    }
-
-    .summary-label {
-      color: var(--ice);
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 1.1;
-      margin-bottom: 6px;
-      white-space: nowrap;
-    }
-
-    .summary-val {
-      color: var(--ice);
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.1;
-      white-space: nowrap;
-    }
-
-    .summary-sep {
-      width: 1.5px;
-      height: 42px;
-      background: var(--ice);
-      flex-shrink: 0;
-    }
-
-    .journal-btn {
-      width: 100%;
-      height: 41px;
-      background: #FFFFFF;
-      border: 1px solid var(--teal);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      color: var(--navy);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1;
-      cursor: pointer;
-      margin-bottom: 28px;
-      white-space: nowrap;
-    }
-
-    .journal-btn:active {
-      background: #F2FAFC;
-    }
-
-    .day-groups {
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-
-    .day-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 0 5px 10px;
-      border-bottom: 1px solid var(--navy);
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1.1;
-    }
-
-    .day-date-label {
-      color: var(--navy);
-      white-space: nowrap;
-    }
-
-    .day-totals {
-      display: flex;
-      align-items: center;
-      gap: clamp(10px, 3.6vw, 18px);
-      white-space: nowrap;
-    }
-
-    .day-inc {
-      color: var(--green);
-    }
-
-    .day-exp {
-      color: var(--red);
-    }
-
-    .tx-row {
-      padding: 13px 0 12px;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .tx-left {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .tx-meta {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      font-weight: 400;
-      line-height: 1.15;
-      color: var(--muted);
-      margin-bottom: 8px;
-      flex-wrap: nowrap;
-      overflow: hidden;
-    }
-
-    .tx-meta span {
-      white-space: nowrap;
-    }
-
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--dot);
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .tx-title {
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1.2;
-      color: var(--navy);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tx-amt {
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1.1;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .tx-amt.expense {
-      color: var(--red);
-    }
-
-    .tx-amt.income {
-      color: var(--green);
-    }
-
-    /* === PAGE 2 & 3: INSIGHTS === */
-    .sub-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 24px;
-    }
-
-    .pill-toggle {
-      height: 32px;
-      border-radius: 21.5px;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 1;
-      cursor: pointer;
-      border: 1px solid #B4B4B4;
-      background: #FFFFFF;
-      color: #B4B4B4;
-      white-space: nowrap;
-    }
-
-    .pill-toggle.active {
-      background: var(--grad-brand);
-      border-color: transparent;
-      color: var(--ice);
-    }
-
-    .section-heading {
-      font-size: 15px;
-      font-weight: 500;
-      line-height: 1.2;
-      color: var(--navy);
-      margin-bottom: 14px;
-      white-space: nowrap;
-    }
-
-    .stacked-bar {
-      width: 100%;
-      height: 31px;
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      background: #EEF2F5;
-      margin-bottom: 20px;
-    }
-
-    .bar-seg {
-      height: 100%;
-      transition: width 0.25s ease;
-    }
-
-    .legend-list {
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      margin-bottom: 34px;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.49px;
-      line-height: 1.2;
-      color: var(--navy);
-      white-space: nowrap;
-    }
-
-    .legend-dot {
-      width: 12.49px;
-      height: 12.49px;
-      border-radius: 6.25px;
-      flex-shrink: 0;
-    }
-
-    .legend-pct {
-      font-weight: 600;
-    }
-
-    .expand-link {
-      display: block;
-      width: 100%;
-      background: none;
-      border: none;
-      text-align: center;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 1.2;
-      color: var(--navy);
-      text-decoration: underline;
-      cursor: pointer;
-      margin: 22px 0 20px;
-      white-space: nowrap;
-    }
-
-    .pdf-btn {
-      width: 100%;
-      height: 41px;
-      border-radius: 21.5px;
-      border: none;
-      background: var(--grad-brand);
-      color: var(--lime);
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 1;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .pdf-btn:active {
-      transform: scale(0.985);
-    }
-
-    /* === FLOATING "+" BUTTON === */
-    .fab-add {
-      position: fixed;
-      right: max(20px, calc(50vw - 172px));
-      bottom: max(22px, env(safe-area-inset-bottom, 22px));
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      border: none;
-      background: var(--grad-brand);
-      color: var(--lime);
-      box-shadow: 0 10px 24px rgba(1, 52, 79, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 50;
-    }
-
-    .fab-add:active {
-      transform: scale(0.92);
-    }
-
-    /* === MODAL === */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(1, 52, 79, 0.45);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 100;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 390px;
-      background: #FFFFFF;
-      border-top-left-radius: 20px;
-      border-top-right-radius: 20px;
-      padding: 20px 22px calc(24px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--navy);
-    }
-
-    .modal-close {
-      background: #F1F5F9;
-      border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 18px;
-      color: var(--navy);
-      cursor: pointer;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #CBD5E1;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--navy);
-      outline: none;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--navy);
-      color: var(--lime);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 500;
-      z-index: 200;
-      white-space: nowrap;
-    }
+    ::-webkit-scrollbar { display: none; }
   </style>
 </head>
-<body>
-  <div class="screen-wrap">
-    <div class="content-inner">
-      <header class="month-header">
-        <button type="button" class="month-arrow" id="prevMonthBtn" aria-label="Previous Month">
-          <svg width="11" height="19" viewBox="0 0 11 19" fill="none">
-            <path d="M9.48634 17.7869L1.18579 9.48634L9.48634 1.18579" stroke-width="2.37158" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
-          </svg>
-        </button>
-        <div class="month-pill" id="monthLabel">Jan, 2026</div>
-        <button type="button" class="month-arrow" id="nextMonthBtn" aria-label="Next Month">
-          <svg width="11" height="19" viewBox="0 0 11 19" fill="none">
-            <path d="M1.18579 1.18579L9.48634 9.48634L1.18579 17.7869" stroke-width="2.37158" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
-          </svg>
-        </button>
-      </header>
+<body class="min-h-screen antialiased">
 
-      <nav class="main-tabs">
-        <button type="button" class="tab-btn active" id="tabHistory">History</button>
-        <button type="button" class="tab-btn" id="tabInsights">Insights</button>
-      </nav>
-
-      <!-- PAGE 1: HISTORY -->
-      <main id="pageHistory">
-        <div class="summary-box">
-          <div class="summary-col">
-            <div class="summary-label">Income</div>
-            <div class="summary-val" id="summaryIncome">Rp10.000.000</div>
-          </div>
-          <div class="summary-sep"></div>
-          <div class="summary-col">
-            <div class="summary-label">Expense</div>
-            <div class="summary-val" id="summaryExpense">Rp3.250.000</div>
-          </div>
-        </div>
-
-        <button type="button" class="journal-btn" id="openJournalBtn">
-          <svg width="18" height="16" viewBox="0 0 18 16" fill="none">
-            <path d="M14.5001 15.0001H3.50009C3.03544 15.0001 2.80315 14.9999 2.60995 14.9615C1.81657 14.8037 1.19633 14.1836 1.03852 13.3902C1.00009 13.197 1.00009 12.9648 1.00009 12.5001C1.00009 12.0355 1.00009 11.8031 1.03852 11.6099C1.19633 10.8166 1.81657 10.1963 2.60995 10.0385C2.80315 10.0001 3.03544 10.0001 3.50009 10.0001H14.5001C14.9647 10.0001 15.1971 10.0001 15.3903 10.0385C16.1837 10.1963 16.8037 10.8166 16.9615 11.6099C16.9999 11.8031 16.9999 12.0354 16.9999 12.5001C16.9999 12.9647 16.9999 13.1971 16.9615 13.3903C16.8037 14.1836 16.1837 14.8037 15.3903 14.9615C15.1971 14.9999 14.9647 15.0001 14.5001 15.0001ZM14.5001 6.00008H3.50009C3.03544 6.00008 2.80315 5.99994 2.60995 5.96151C1.81657 5.8037 1.19633 5.1836 1.03852 4.39022C1.00009 4.19702 1.00009 3.96478 1.00009 3.50013C1.00009 3.03547 1.00009 2.80315 1.03852 2.60995C1.19633 1.81657 1.81657 1.19633 2.60995 1.03851C2.80315 1.00008 3.03544 1.00008 3.50009 1.00008H14.5001C14.9647 1.00008 15.1971 1.00008 15.3903 1.03851C16.1837 1.19633 16.8037 1.81657 16.9615 2.60995C16.9999 2.80314 16.9999 3.03543 16.9999 3.50008C16.9999 3.96473 16.9999 4.19707 16.9615 4.39026C16.8037 5.18365 16.1837 5.8037 15.3903 5.96151C15.1971 5.99994 14.9647 6.00008 14.5001 6.00008Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#01344F"/>
-          </svg>
-          <span>Daily Financial Journal</span>
-        </button>
-
-        <div class="day-groups" id="historyList"></div>
-      </main>
-
-      <!-- PAGE 2 & 3: INSIGHTS -->
-      <section id="pageInsights" class="hidden">
-        <div class="sub-toggle">
-          <button type="button" class="pill-toggle active" id="insightExpenseBtn">Expense</button>
-          <button type="button" class="pill-toggle" id="insightIncomeBtn">Income</button>
-        </div>
-
-        <h2 class="section-heading" id="insightCatHeading">Expense Category</h2>
-        <div class="stacked-bar" id="stackedBar"></div>
-        <div class="legend-list" id="legendList"></div>
-
-        <h2 class="section-heading" id="insightListHeading">Expense List</h2>
-        <div id="insightTxList"></div>
-
-        <button type="button" class="expand-link" id="expandViewBtn">Expand View</button>
-        <button type="button" class="pdf-btn" id="exportPdfBtn">Monthly Report as PDF</button>
-      </section>
-    </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-4 left-4 right-4 max-w-md mx-auto z-50 px-4 py-3 rounded-full bg-navy text-white text-xs font-semibold shadow-xl flex items-center justify-center gap-2">
+    <span class="material-symbols-outlined text-[16px] text-limeAccent">info</span>
+    <span id="toastMsg">Notifikasi</span>
   </div>
 
-  <!-- FLOATING "+" BUTTON -->
-  <button type="button" class="fab-add" id="fabAddBtn" aria-label="Add Transaction">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-      <path d="M12 5V19M5 12H19" stroke="#B5FF00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </button>
-
-  <!-- MODAL ADD TRANSACTION -->
-  <div id="addTxModal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <span class="modal-title">Add Transaction</span>
-        <button type="button" class="modal-close" id="closeAddModal">&times;</button>
+  <!-- AUTH SCREEN -->
+  <section id="authView" class="min-h-screen flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-navy text-limeAccent flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]">account_balance_wallet</span>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-navy leading-tight">CaptFinance</h1>
+          <p class="text-xs text-muted">Net Worth &amp; Stock Portfolio Tracker</p>
+        </div>
       </div>
-      <form id="dummyTxForm">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="txType">Type</label>
-            <select id="txType">
-              <option value="expense">Expense</option>
-              <option value="income">Income</option>
-            </select>
+
+      <form id="authForm" class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-ink block mb-1">Email</label>
+          <input id="authEmail" type="email" required placeholder="nama@email.com"
+            class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-tealMain" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-ink block mb-1">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+            class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-tealMain" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="submit"
+            class="py-3 rounded-full bg-navy text-white text-xs font-bold shadow-sm active:scale-95 transition">
+            Masuk
+          </button>
+          <button type="button" id="registerBtn"
+            class="py-3 rounded-full bg-tealMain/10 text-tealMain text-xs font-bold active:scale-95 transition">
+            Daftar Baru
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN NET WORTH APP SCREEN -->
+  <section id="appView" class="hidden max-w-md mx-auto min-h-screen pb-14">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md px-4 pt-4 pb-3 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-base font-extrabold text-navy tracking-tight">Net Worth</span>
+          <span id="connBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Manual Close</span>
+        </div>
+        <p id="userEmailLabel" class="text-[11px] text-muted truncate max-w-[210px]">-</p>
+      </div>
+      <button id="logoutBtn" type="button" title="Keluar"
+        class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 shadow-xs active:scale-95 transition">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+      </button>
+    </header>
+
+    <main class="px-4 space-y-4">
+      <!-- Hero Net Worth Card -->
+      <div class="rounded-3xl bg-gradient-to-br from-navy via-[#064363] to-tealMain text-white p-5 shadow-md relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider text-white/75 font-semibold">Total Net Worth (IDR)</span>
+            <span id="overallReturnBadge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-limeAccent text-[11px] font-bold">
+              Return: 0.00%
+            </span>
           </div>
-          <div class="form-group">
-            <label for="txAmount">Amount (Rp)</label>
-            <input type="number" id="txAmount" placeholder="150000" min="1" required />
+          <div id="totalNetWorthEl" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Rp0</div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div class="rounded-2xl bg-white/10 backdrop-blur-xs p-3">
+              <span class="text-[10px] text-white/75 block">Kas &amp; Aset Lain</span>
+              <span id="totalCashAssetsEl" class="text-sm font-bold block mt-0.5">Rp0</span>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-xs p-3">
+              <span class="text-[10px] text-white/75 block">Nilai Saham</span>
+              <span id="totalStockValueEl" class="text-sm font-bold text-limeAccent block mt-0.5">Rp0</span>
+            </div>
           </div>
         </div>
-        <div class="form-group">
-          <label for="txTitle">Description</label>
-          <input type="text" id="txTitle" placeholder="Bayar WIFI Kamar Kosan" required />
+      </div>
+
+      <!-- Segmented Sub-Tabs inside Net Worth Page -->
+      <div class="bg-white p-1 rounded-full border border-slate-200/80 grid grid-cols-2 gap-1 shadow-2xs">
+        <button id="tabBtnStocks" type="button"
+          class="py-2.5 px-3 rounded-full text-xs font-bold bg-navy text-white transition">
+          Catatan Investasi (Saham)
+        </button>
+        <button id="tabBtnAssets" type="button"
+          class="py-2.5 px-3 rounded-full text-xs font-bold text-muted hover:text-navy transition">
+          Kas &amp; Rekening
+        </button>
+      </div>
+
+      <!-- TAB 1: CATATAN INVESTASI SAHAM (MANUAL UPDATE SETELAH PASAR TUTUP) -->
+      <div id="panelStocks" class="space-y-4">
+        <div class="bg-white rounded-3xl p-4 border border-slate-100 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-navy">Portofolio Saham</h2>
+              <p class="text-[11px] text-muted">Update harga tutup pasar manual untuk hitung return %</p>
+            </div>
+            <button id="toggleAddStockBtn" type="button"
+              class="px-3 py-1.5 rounded-full bg-tealMain text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+              <span class="material-symbols-outlined text-[15px]">add</span> Saham
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-2xl p-3">
+            <div>
+              <span class="text-[10px] text-muted block">Total Modal</span>
+              <span id="stockCostBasisEl" class="text-xs font-bold text-ink mt-0.5 block">Rp0</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-muted block">Floating P/L</span>
+              <span id="stockFloatingPLEl" class="text-xs font-bold text-pos mt-0.5 block">Rp0</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-muted block">Return (%)</span>
+              <span id="stockTotalReturnPctEl" class="text-xs font-bold text-pos mt-0.5 block">0.00%</span>
+            </div>
+          </div>
+
+          <!-- Form Tambah Posisi Saham -->
+          <form id="stockForm" class="hidden pt-2 border-t border-slate-100 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-muted uppercase">Kode Saham</label>
+                <input id="stockTicker" type="text" maxlength="8" placeholder="BBCA" required
+                  class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold uppercase focus:outline-none focus:border-tealMain" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-muted uppercase">Total Lot</label>
+                <input id="stockLots" type="number" min="1" step="1" placeholder="10" required
+                  class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-tealMain" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-muted uppercase">Avg Price Beli (Rp)</label>
+                <input id="stockAvgPrice" type="number" min="1" step="1" placeholder="9250" required
+                  class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-tealMain" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-muted uppercase">Harga Tutup / Saat Ini (Rp)</label>
+                <input id="stockCurrentPrice" type="number" min="1" step="1" placeholder="9600 (opsional)"
+                  class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-tealMain" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-[10px] text-muted">1 Lot = 100 lembar</span>
+              <button type="submit"
+                class="px-4 py-2 rounded-full bg-navy text-white text-xs font-bold active:scale-95 transition">
+                Simpan Posisi
+              </button>
+            </div>
+          </form>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="txBank">Account</label>
-            <select id="txBank">
-              <option value="Bank BCA">Bank BCA</option>
-              <option value="Bank BNI">Bank BNI</option>
-            </select>
+
+        <!-- Daftar Saham -->
+        <div id="stockListEl" class="space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 2: KAS & REKENING ASET -->
+      <div id="panelAssets" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl p-4 border border-slate-100 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-navy">Kas, Bank &amp; E-Wallet</h2>
+              <p class="text-[11px] text-muted">Saldo aset yang masuk ke Total Net Worth</p>
+            </div>
+            <button id="toggleAddAssetBtn" type="button"
+              class="px-3 py-1.5 rounded-full bg-tealMain text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+              <span class="material-symbols-outlined text-[15px]">add</span> Aset
+            </button>
           </div>
-          <div class="form-group">
-            <label for="txCategory">Category</label>
-            <input type="text" id="txCategory" placeholder="Konsumsi" required />
-          </div>
+
+          <form id="assetForm" class="hidden pt-2 border-t border-slate-100 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="assetName" type="text" placeholder="Nama (misal: BCA / RDN)" required
+                class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-tealMain" />
+              <select id="assetType"
+                class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-tealMain">
+                <option value="Bank">Bank</option>
+                <option value="RDN">RDN Cash</option>
+                <option value="E-Wallet">E-Wallet</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <input id="assetBalance" type="number" min="0" step="1" placeholder="Saldo saat ini (Rp)" required
+                class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-tealMain" />
+              <button type="submit"
+                class="px-4 py-2 rounded-full bg-navy text-white text-xs font-bold active:scale-95 transition">
+                Simpan
+              </button>
+            </div>
+          </form>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="txDate">Date</label>
-            <input type="date" id="txDate" value="2026-01-02" required />
-          </div>
-          <div class="form-group">
-            <label for="txTag">Tag</label>
-            <input type="text" id="txTag" placeholder="Employee" />
-          </div>
+
+        <div id="assetListEl" class="space-y-2.5"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- MODAL UPDATE HARGA MANUAL SETELAH PASAR TUTUP -->
+  <div id="priceModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-white rounded-3xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase text-tealMain tracking-wider">Update Harga Tutup Pasar</span>
+          <h3 id="modalTickerTitle" class="text-base font-extrabold text-navy">-</h3>
         </div>
-        <button type="submit" class="pdf-btn" style="margin-top: 6px;">Save</button>
+        <button id="closePriceModalBtn" type="button" class="text-slate-400 hover:text-navy">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="priceUpdateForm" class="space-y-3">
+        <input type="hidden" id="modalStockId" />
+        <div>
+          <label class="text-[11px] font-semibold text-muted block mb-1">Harga Rata-Rata Beli Anda</label>
+          <div id="modalAvgDisplay" class="text-xs font-bold text-ink bg-slate-50 px-3 py-2 rounded-xl">Rp0</div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-ink block mb-1">Harga Penutupan / Terkini (Rp)</label>
+          <input id="modalNewPriceInput" type="number" min="1" step="1" required
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:border-tealMain" />
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-full bg-navy text-white text-xs font-bold active:scale-95 transition">
+          Simpan Harga &amp; Hitung Return
+        </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL DAILY FINANCIAL JOURNAL -->
-  <div id="journalModal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <span class="modal-title">Daily Financial Journal</span>
-        <button type="button" class="modal-close" id="closeJournalModal">&times;</button>
-      </div>
-      <div class="form-group">
-        <label for="journalText">Journal Note</label>
-        <textarea id="journalText" rows="4" placeholder="Write your daily financial note..."></textarea>
-      </div>
-      <button type="button" class="pdf-btn" id="saveJournalBtn">Save</button>
-    </div>
-  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  <div id="toastEl" class="toast hidden"></div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCp9PJZoHo__MfuSbZBFDrIMhsLUe0ycPc",
+      authDomain: "test-apps-afif.firebaseapp.com",
+      projectId: "test-apps-afif",
+      storageBucket: "test-apps-afif.firebasestorage.app",
+      messagingSenderId: "258354106221",
+      appId: "1:258354106221:web:2267ec587a9a7945f35464",
+      measurementId: "G-XZ4CPLQX5J"
+    };
 
-  <script>
-    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const PALETTE = ['#FE6767', '#1993C7', '#6A19C7', '#00E741'];
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-    let currentYear = 2026;
-    let currentMonth = 0;
-    let activeMainTab = 'history';
-    let insightMode = 'expense';
-    let expandedInsightList = false;
+    let currentUser = null;
+    let unsubAssets = null;
+    let unsubStocks = null;
+    let assets = [];
+    let stocks = [];
 
-    let transactions = [
-      { id: 1, date: '2026-01-02', bank: 'Bank BCA', category: 'Konsumsi', tag: '', title: 'Makan siang nasi Nan Kanduang', type: 'expense', amount: 100000 },
-      { id: 2, date: '2026-01-02', bank: 'Bank BNI', category: 'Kebutuhan Kos', tag: '', title: 'Bayar WIFI Kamar Kosan', type: 'expense', amount: 150000 },
-      { id: 3, date: '2026-01-02', bank: 'Bank BNI', category: 'Gaji Bulanan', tag: 'Employee', title: 'Gajian bulan Desember', type: 'income', amount: 10000000 },
-      { id: 4, date: '2026-01-02', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Perbaiki laptop', type: 'expense', amount: 1000000 },
-      { id: 5, date: '2026-01-02', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Beli tiket pesawat Padang-Batam', type: 'expense', amount: 2000000 },
-      { id: 6, date: '2026-01-01', bank: 'Bank BCA', category: 'Konsumsi', tag: '', title: 'Makan siang nasi Nan Kanduang', type: 'expense', amount: 100000 },
-      { id: 7, date: '2026-01-01', bank: 'Bank BNI', category: 'Kebutuhan Kos', tag: '', title: 'Bayar WIFI Kamar Kosan', type: 'expense', amount: 150000 },
-      { id: 8, date: '2026-01-01', bank: 'Bank BNI', category: 'Gaji Bulanan', tag: 'Employee', title: 'Gajian bulan Desember', type: 'income', amount: 5000000 },
-      { id: 9, date: '2026-01-01', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Perbaiki laptop', type: 'expense', amount: 1000000 },
-      { id: 10, date: '2026-01-01', bank: 'Bank BNI', category: 'Miscellaneous', tag: '', title: 'Beli tiket pesawat Padang-Batam', type: 'expense', amount: 1000000 },
-      { id: 11, date: '2026-01-03', bank: 'Bank BCA', category: 'Freelance', tag: '', title: 'Upwork Gigs', type: 'income', amount: 3000000 }
-    ];
+    const formatIDR = (val) => {
+      const num = Math.round(Number(val) || 0);
+      const prefix = num < 0 ? "-Rp" : "Rp";
+      return prefix + Math.abs(num).toLocaleString("id-ID");
+    };
 
-    function formatRp(num, spaceAfterRp = false) {
-      const formatted = Math.round(Number(num || 0)).toLocaleString('id-ID');
-      return spaceAfterRp ? `Rp ${formatted}` : `Rp${formatted}`;
+    const showToast = (msg) => {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2500);
+    };
+
+    function calcPosition(stock) {
+      const ticker = String(stock.ticker || "").toUpperCase();
+      const lots = Number(stock.lots || 0);
+      const avgPrice = Number(stock.avgPrice || 0);
+      const currentPrice = Number(stock.currentPrice || avgPrice);
+
+      const shares = lots * 100;
+      const costBasis = shares * avgPrice;
+      const marketValue = shares * currentPrice;
+      const floatingPL = marketValue - costBasis;
+      const returnPct = avgPrice > 0 ? ((currentPrice - avgPrice) / avgPrice) * 100 : 0;
+
+      return {
+        ticker,
+        lots,
+        shares,
+        avgPrice,
+        currentPrice,
+        costBasis,
+        marketValue,
+        floatingPL,
+        returnPct,
+        updatedLabel: stock.priceUpdatedAt
+          ? new Date(stock.priceUpdatedAt).toLocaleDateString("id-ID", { day: "2-digit", month: "short" })
+          : "Awal"
+      };
     }
 
-    function formatDateLabel(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return `${DAYS_SHORT[dt.getDay()]}, ${d} ${MONTHS[m - 1]}`;
-    }
+    function renderNetWorth() {
+      const totalCashAssets = assets.reduce((sum, a) => sum + Number(a.currentBalance || 0), 0);
 
-    function showToast(msg) {
-      const el = document.getElementById('toastEl');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2000);
-    }
+      let totalStockCost = 0;
+      let totalStockValue = 0;
 
-    function getMonthTransactions() {
-      const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-      return transactions.filter((t) => t.date.startsWith(prefix));
-    }
-
-    function renderHistory() {
-      const list = getMonthTransactions();
-      let totalInc = 0;
-      let totalExp = 0;
-
-      list.forEach((t) => {
-        if (t.type === 'income') totalInc += t.amount;
-        else totalExp += t.amount;
+      const computedStocks = stocks.map((s) => {
+        const pos = calcPosition(s);
+        totalStockCost += pos.costBasis;
+        totalStockValue += pos.marketValue;
+        return { raw: s, pos };
       });
 
-      document.getElementById('summaryIncome').textContent = formatRp(totalInc, false);
-      document.getElementById('summaryExpense').textContent = formatRp(totalExp, false);
+      const totalNetWorth = totalCashAssets + totalStockValue;
+      const totalStockPL = totalStockValue - totalStockCost;
+      const totalStockReturnPct = totalStockCost > 0 ? (totalStockPL / totalStockCost) * 100 : 0;
+      const sign = totalStockReturnPct >= 0 ? "+" : "";
 
-      const container = document.getElementById('historyList');
-      if (list.length === 0) {
-        container.innerHTML = '';
-        return;
-      }
+      document.getElementById("totalNetWorthEl").textContent = formatIDR(totalNetWorth);
+      document.getElementById("totalCashAssetsEl").textContent = formatIDR(totalCashAssets);
+      document.getElementById("totalStockValueEl").textContent = formatIDR(totalStockValue);
 
-      const grouped = {};
-      [...list]
-        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
-        .forEach((t) => {
-          if (!grouped[t.date]) grouped[t.date] = [];
-          grouped[t.date].push(t);
-        });
+      const heroBadge = document.getElementById("overallReturnBadge");
+      heroBadge.textContent = `Return: ${sign}${totalStockReturnPct.toFixed(2)}%`;
+      heroBadge.className =
+        totalStockReturnPct >= 0
+          ? "px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-limeAccent text-[11px] font-bold"
+          : "px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200 text-[11px] font-bold";
 
-      container.innerHTML = Object.entries(grouped)
-        .map(([date, items]) => {
-          const dayInc = items.filter((i) => i.type === 'income').reduce((s, i) => s + i.amount, 0);
-          const dayExp = items.filter((i) => i.type === 'expense').reduce((s, i) => s + i.amount, 0);
+      document.getElementById("stockCostBasisEl").textContent = formatIDR(totalStockCost);
 
-          return `
-            <section>
-              <div class="day-header">
-                <span class="day-date-label">${formatDateLabel(date)}</span>
-                <div class="day-totals">
-                  <span class="day-inc">${formatRp(dayInc, true)}</span>
-                  <span class="day-exp">${formatRp(dayExp, true)}</span>
-                </div>
-              </div>
-              ${items.map((item) => {
-                const sign = item.type === 'income' ? '+' : '-';
-                return `
-                  <div class="tx-row">
-                    <div class="tx-left">
-                      <div class="tx-meta">
-                        <span>${item.bank}</span>
-                        <span class="dot"></span>
-                        <span>${item.category}</span>
-                        ${item.tag ? `<span class="dot"></span><span>${item.tag}</span>` : ''}
-                      </div>
-                      <div class="tx-title">${item.title}</div>
-                    </div>
-                    <div class="tx-amt ${item.type}">${sign}${formatRp(item.amount, true)}</div>
-                  </div>
-                `;
-              }).join('')}
-            </section>
-          `;
-        })
-        .join('');
-    }
+      const plEl = document.getElementById("stockFloatingPLEl");
+      plEl.textContent = (totalStockPL >= 0 ? "+" : "") + formatIDR(totalStockPL);
+      plEl.className = `text-xs font-bold mt-0.5 block ${totalStockPL >= 0 ? "text-pos" : "text-neg"}`;
 
-    function renderInsights() {
-      const isExp = insightMode === 'expense';
-      document.getElementById('insightExpenseBtn').classList.toggle('active', isExp);
-      document.getElementById('insightIncomeBtn').classList.toggle('active', !isExp);
-      document.getElementById('insightCatHeading').textContent = isExp ? 'Expense Category' : 'Income Category';
-      document.getElementById('insightListHeading').textContent = isExp ? 'Expense List' : 'Income List';
+      const pctEl = document.getElementById("stockTotalReturnPctEl");
+      pctEl.textContent = `${sign}${totalStockReturnPct.toFixed(2)}%`;
+      pctEl.className = `text-xs font-bold mt-0.5 block ${totalStockReturnPct >= 0 ? "text-pos" : "text-neg"}`;
 
-      const filtered = getMonthTransactions().filter((t) => t.type === insightMode);
-      const total = filtered.reduce((s, t) => s + t.amount, 0);
-
-      const byCat = {};
-      filtered.forEach((t) => {
-        byCat[t.category] = (byCat[t.category] || 0) + t.amount;
-      });
-
-      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-      const barEl = document.getElementById('stackedBar');
-      const legendEl = document.getElementById('legendList');
-
-      if (entries.length === 0 || total === 0) {
-        barEl.innerHTML = '';
-        legendEl.innerHTML = '';
+      const stockListEl = document.getElementById("stockListEl");
+      if (computedStocks.length === 0) {
+        stockListEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center border border-slate-100">
+            <p class="text-xs font-semibold text-navy">Belum ada catatan saham</p>
+            <p class="text-[11px] text-muted mt-1">Klik <b>+ Saham</b> untuk mencatat kode saham, total lot, dan harga rata-rata beli.</p>
+          </div>`;
       } else {
-        barEl.innerHTML = entries
-          .map(([cat, amt], idx) => {
-            const pct = (amt / total) * 100;
-            const color = PALETTE[idx % PALETTE.length];
-            return `<div class="bar-seg" style="width:${pct}%; background:${color};"></div>`;
-          })
-          .join('');
+        stockListEl.innerHTML = computedStocks
+          .map(({ raw, pos }) => {
+            const isUp = pos.floatingPL >= 0;
+            const badgeBg = isUp ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600";
+            const textTone = isUp ? "text-pos" : "text-neg";
+            const plSign = isUp ? "+" : "";
 
-        legendEl.innerHTML = entries
-          .map(([cat, amt], idx) => {
-            const pct = Math.round((amt / total) * 100);
-            const color = PALETTE[idx % PALETTE.length];
             return `
-              <div class="legend-item">
-                <span class="legend-dot" style="background:${color};"></span>
-                <span><span class="legend-pct">${pct}%</span> ${cat}</span>
+              <div class="bg-white rounded-3xl p-4 border border-slate-100 shadow-2xs space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-navy text-white font-extrabold text-xs flex items-center justify-center">
+                      ${pos.ticker}
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-sm font-extrabold text-navy">${pos.ticker}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeBg}">
+                          ${plSign}${pos.returnPct.toFixed(2)}%
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-muted">${pos.lots.toLocaleString("id-ID")} Lot (${pos.shares.toLocaleString("id-ID")} lbr) • Update: ${pos.updatedLabel}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="window.openPriceModal('${raw.id}')"
+                      class="px-2.5 py-1 rounded-full bg-tealMain/10 text-tealMain text-[11px] font-bold hover:bg-tealMain/20 transition">
+                      Update Harga
+                    </button>
+                    <button type="button" onclick="window.deleteStock('${raw.id}')" title="Hapus"
+                      class="text-slate-300 hover:text-neg transition p-1">
+                      <span class="material-symbols-outlined text-[18px]">delete</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+                  <div>
+                    <span class="text-[10px] text-muted block">Avg Beli → Harga Terkini</span>
+                    <span class="font-bold text-ink">
+                      Rp${pos.avgPrice.toLocaleString("id-ID")} → <span class="text-tealMain">Rp${pos.currentPrice.toLocaleString("id-ID")}</span>
+                    </span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[10px] text-muted block">Nilai Posisi (P/L)</span>
+                    <span class="font-extrabold text-navy block">${formatIDR(pos.marketValue)}</span>
+                    <span class="text-[11px] font-bold ${textTone}">${plSign}${formatIDR(pos.floatingPL)}</span>
+                  </div>
+                </div>
               </div>
             `;
           })
-          .join('');
+          .join("");
       }
 
-      const listEl = document.getElementById('insightTxList');
-      const visibleItems = expandedInsightList ? filtered : filtered.slice(0, 5);
-      const sign = isExp ? '-' : '+';
-
-      listEl.innerHTML = visibleItems
-        .map((item) => `
-          <div class="tx-row">
-            <div class="tx-left">
-              <div class="tx-meta"><span>${item.bank}</span></div>
-              <div class="tx-title">${item.title}</div>
+      const assetListEl = document.getElementById("assetListEl");
+      if (assets.length === 0) {
+        assetListEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center border border-slate-100">
+            <p class="text-xs font-semibold text-navy">Belum ada saldo kas/rekening</p>
+            <p class="text-[11px] text-muted mt-1">Klik <b>+ Aset</b> untuk menambahkan saldo bank, RDN, atau e-wallet.</p>
+          </div>`;
+      } else {
+        assetListEl.innerHTML = assets
+          .map(
+            (a) => `
+            <div class="bg-white rounded-3xl p-4 border border-slate-100 shadow-2xs flex items-center justify-between">
+              <div>
+                <p class="text-sm font-bold text-navy">${a.name}</p>
+                <span class="text-[11px] text-muted">${a.type || "Bank"}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-extrabold text-ink">${formatIDR(a.currentBalance)}</span>
+                <button type="button" onclick="window.deleteAsset('${a.id}')" class="text-slate-300 hover:text-neg">
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              </div>
             </div>
-            <div class="tx-amt ${item.type}">${sign}${formatRp(item.amount, true)}</div>
-          </div>
-        `)
-        .join('');
-
-      const expandBtn = document.getElementById('expandViewBtn');
-      expandBtn.textContent = expandedInsightList ? 'Collapse View' : 'Expand View';
-      expandBtn.classList.toggle('hidden', filtered.length <= 5);
+          `
+          )
+          .join("");
+      }
     }
 
-    function renderAll() {
-      document.getElementById('monthLabel').textContent = `${MONTHS[currentMonth]}, ${currentYear}`;
-      document.getElementById('tabHistory').classList.toggle('active', activeMainTab === 'history');
-      document.getElementById('tabInsights').classList.toggle('active', activeMainTab === 'insights');
-      document.getElementById('pageHistory').classList.toggle('hidden', activeMainTab !== 'history');
-      document.getElementById('pageInsights').classList.toggle('hidden', activeMainTab !== 'insights');
+    // Sub-tabs
+    const tabBtnStocks = document.getElementById("tabBtnStocks");
+    const tabBtnAssets = document.getElementById("tabBtnAssets");
+    const panelStocks = document.getElementById("panelStocks");
+    const panelAssets = document.getElementById("panelAssets");
 
-      if (activeMainTab === 'history') renderHistory();
-      else renderInsights();
-    }
-
-    document.getElementById('prevMonthBtn').addEventListener('click', () => {
-      currentMonth--;
-      if (currentMonth < 0) {
-        currentMonth = 11;
-        currentYear--;
-      }
-      renderAll();
+    tabBtnStocks.addEventListener("click", () => {
+      tabBtnStocks.className = "py-2.5 px-3 rounded-full text-xs font-bold bg-navy text-white transition";
+      tabBtnAssets.className = "py-2.5 px-3 rounded-full text-xs font-bold text-muted hover:text-navy transition";
+      panelStocks.classList.remove("hidden");
+      panelAssets.classList.add("hidden");
     });
 
-    document.getElementById('nextMonthBtn').addEventListener('click', () => {
-      currentMonth++;
-      if (currentMonth > 11) {
-        currentMonth = 0;
-        currentYear++;
-      }
-      renderAll();
+    tabBtnAssets.addEventListener("click", () => {
+      tabBtnAssets.className = "py-2.5 px-3 rounded-full text-xs font-bold bg-navy text-white transition";
+      tabBtnStocks.className = "py-2.5 px-3 rounded-full text-xs font-bold text-muted hover:text-navy transition";
+      panelAssets.classList.remove("hidden");
+      panelStocks.classList.add("hidden");
     });
 
-    document.getElementById('tabHistory').addEventListener('click', () => {
-      activeMainTab = 'history';
-      renderAll();
+    document.getElementById("toggleAddStockBtn").addEventListener("click", () => {
+      document.getElementById("stockForm").classList.toggle("hidden");
+    });
+    document.getElementById("toggleAddAssetBtn").addEventListener("click", () => {
+      document.getElementById("assetForm").classList.toggle("hidden");
     });
 
-    document.getElementById('tabInsights').addEventListener('click', () => {
-      activeMainTab = 'insights';
-      renderAll();
+    // Modal Update Harga Manual
+    window.openPriceModal = (stockId) => {
+      const target = stocks.find((s) => s.id === stockId);
+      if (!target) return;
+      document.getElementById("modalStockId").value = target.id;
+      document.getElementById("modalTickerTitle").textContent = `${target.ticker.toUpperCase()} (${target.lots} Lot)`;
+      document.getElementById("modalAvgDisplay").textContent = `Rp${Number(target.avgPrice || 0).toLocaleString("id-ID")}`;
+      document.getElementById("modalNewPriceInput").value = Number(target.currentPrice || target.avgPrice || 0);
+      document.getElementById("priceModal").classList.remove("hidden");
+    };
+
+    document.getElementById("closePriceModalBtn").addEventListener("click", () => {
+      document.getElementById("priceModal").classList.add("hidden");
     });
 
-    document.getElementById('insightExpenseBtn').addEventListener('click', () => {
-      insightMode = 'expense';
-      expandedInsightList = false;
-      renderInsights();
-    });
-
-    document.getElementById('insightIncomeBtn').addEventListener('click', () => {
-      insightMode = 'income';
-      expandedInsightList = false;
-      renderInsights();
-    });
-
-    document.getElementById('expandViewBtn').addEventListener('click', () => {
-      expandedInsightList = !expandedInsightList;
-      renderInsights();
-    });
-
-    document.getElementById('exportPdfBtn').addEventListener('click', () => {
-      showToast('Monthly Report as PDF');
-      setTimeout(() => window.print(), 300);
-    });
-
-    const addModal = document.getElementById('addTxModal');
-    document.getElementById('fabAddBtn').addEventListener('click', () => {
-      document.getElementById('txDate').value = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-02`;
-      addModal.classList.remove('hidden');
-    });
-
-    document.getElementById('closeAddModal').addEventListener('click', () => {
-      addModal.classList.add('hidden');
-    });
-
-    addModal.addEventListener('click', (e) => {
-      if (e.target === addModal) addModal.classList.add('hidden');
-    });
-
-    document.getElementById('dummyTxForm').addEventListener('submit', (e) => {
+    document.getElementById("priceUpdateForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const type = document.getElementById('txType').value;
-      const amount = Number(document.getElementById('txAmount').value);
-      const title = document.getElementById('txTitle').value.trim();
-      const bank = document.getElementById('txBank').value;
-      const category = document.getElementById('txCategory').value.trim() || 'Miscellaneous';
-      const date = document.getElementById('txDate').value;
-      const tag = document.getElementById('txTag').value.trim();
+      if (!currentUser) return;
+      const stockId = document.getElementById("modalStockId").value;
+      const newPrice = Number(document.getElementById("modalNewPriceInput").value || 0);
+      if (!stockId || newPrice <= 0) return;
 
-      if (!amount || !title || !date) return;
-
-      transactions.unshift({
-        id: Date.now(),
-        date,
-        bank,
-        category,
-        tag,
-        title,
-        type,
-        amount
-      });
-
-      const [y, m] = date.split('-').map(Number);
-      currentYear = y;
-      currentMonth = m - 1;
-
-      e.target.reset();
-      addModal.classList.add('hidden');
-      renderAll();
-      showToast('Saved');
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid, "investments", stockId), {
+          currentPrice: newPrice,
+          priceUpdatedAt: Date.now()
+        });
+        document.getElementById("priceModal").classList.add("hidden");
+        showToast("Harga penutupan diperbarui & return dihitung ulang");
+      } catch (err) {
+        showToast("Gagal update harga: " + err.message);
+      }
     });
 
-    const journalModal = document.getElementById('journalModal');
-    document.getElementById('openJournalBtn').addEventListener('click', () => {
-      journalModal.classList.remove('hidden');
+    // Submit Saham Baru / Blend Avg Price
+    document.getElementById("stockForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const ticker = document.getElementById("stockTicker").value.trim().toUpperCase().replace(".JK", "");
+      const lots = Number(document.getElementById("stockLots").value || 0);
+      const avgPrice = Number(document.getElementById("stockAvgPrice").value || 0);
+      const rawCurrent = Number(document.getElementById("stockCurrentPrice").value || 0);
+      const currentPrice = rawCurrent > 0 ? rawCurrent : avgPrice;
+
+      if (!ticker || lots <= 0 || avgPrice <= 0) return;
+
+      try {
+        const existing = stocks.find((s) => s.ticker.toUpperCase() === ticker);
+        if (existing) {
+          const oldLots = Number(existing.lots || 0);
+          const oldAvg = Number(existing.avgPrice || 0);
+          const newTotalLots = oldLots + lots;
+          const blendedAvg = Math.round(((oldLots * oldAvg) + (lots * avgPrice)) / newTotalLots);
+
+          await updateDoc(doc(db, "users", currentUser.uid, "investments", existing.id), {
+            lots: newTotalLots,
+            avgPrice: blendedAvg,
+            currentPrice: rawCurrent > 0 ? rawCurrent : Number(existing.currentPrice || blendedAvg),
+            priceUpdatedAt: Date.now()
+          });
+          showToast(`${ticker} diperbarui: ${newTotalLots} lot @ Avg Rp${blendedAvg.toLocaleString("id-ID")}`);
+        } else {
+          await addDoc(collection(db, "users", currentUser.uid, "investments"), {
+            ticker,
+            lots,
+            avgPrice,
+            currentPrice,
+            priceUpdatedAt: Date.now(),
+            createdAt: Date.now()
+          });
+          showToast(`${ticker} berhasil ditambahkan`);
+        }
+
+        e.target.reset();
+        document.getElementById("stockForm").classList.add("hidden");
+      } catch (err) {
+        showToast("Gagal menyimpan saham: " + err.message);
+      }
     });
 
-    document.getElementById('closeJournalModal').addEventListener('click', () => {
-      journalModal.classList.add('hidden');
+    // Submit Kas / Aset Baru
+    document.getElementById("assetForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const name = document.getElementById("assetName").value.trim();
+      const type = document.getElementById("assetType").value;
+      const currentBalance = Number(document.getElementById("assetBalance").value || 0);
+      if (!name) return;
+
+      try {
+        await addDoc(collection(db, "users", currentUser.uid, "assets"), {
+          name,
+          type,
+          currentBalance,
+          createdAt: Date.now()
+        });
+        e.target.reset();
+        document.getElementById("assetForm").classList.add("hidden");
+        showToast("Saldo aset berhasil disimpan");
+      } catch (err) {
+        showToast("Gagal menyimpan aset: " + err.message);
+      }
     });
 
-    journalModal.addEventListener('click', (e) => {
-      if (e.target === journalModal) journalModal.classList.add('hidden');
+    window.deleteStock = async (id) => {
+      if (!currentUser) return;
+      await deleteDoc(doc(db, "users", currentUser.uid, "investments", id));
+      showToast("Catatan saham dihapus");
+    };
+
+    window.deleteAsset = async (id) => {
+      if (!currentUser) return;
+      await deleteDoc(doc(db, "users", currentUser.uid, "assets", id));
+      showToast("Aset dihapus");
+    };
+
+    // Auth
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        showToast("Login gagal: " + err.message);
+      }
     });
 
-    document.getElementById('saveJournalBtn').addEventListener('click', () => {
-      journalModal.classList.add('hidden');
-      showToast('Daily Financial Journal saved');
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      if (!email || pass.length < 6) {
+        showToast("Isi email & password minimal 6 karakter");
+        return;
+      }
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        showToast("Akun berhasil dibuat!");
+      } catch (err) {
+        showToast("Daftar gagal: " + err.message);
+      }
     });
 
-    renderAll();
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubAssets) unsubAssets();
+      if (unsubStocks) unsubStocks();
+
+      currentUser = user;
+      if (!user) {
+        document.getElementById("authView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("userEmailLabel").textContent = user.email;
+
+      unsubAssets = onSnapshot(
+        collection(db, "users", user.uid, "assets"),
+        (snap) => {
+          assets = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderNetWorth();
+        },
+        (err) => {
+          document.getElementById("connBadge").textContent = "Rules Error";
+          showToast("Cek Firestore Rules: " + err.message);
+        }
+      );
+
+      unsubStocks = onSnapshot(
+        query(collection(db, "users", user.uid, "investments"), orderBy("createdAt", "desc")),
+        (snap) => {
+          stocks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderNetWorth();
+        }
+      );
+    });
   </script>
 </body>
 </html>
